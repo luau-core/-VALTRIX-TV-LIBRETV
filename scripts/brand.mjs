@@ -30,6 +30,13 @@ edit('src/app/layout.tsx', [
   ["themeColor: '#0b101a'", "themeColor: '#09040a'"]
 ]);
 
+edit('src/app/manifest.ts', [
+  ["name: 'LibreTV - 免费在线视频搜索与观看平台',", "name: 'VALTRIX TV',"],
+  ["short_name: 'LibreTV',", "short_name: 'VALTRIX',"],
+  ["description: '免费在线视频搜索与观看平台',", "description: 'Películas, series y reproductor online',"],
+  ["theme_color: '#0b101a',", "theme_color: '#09040a',"]
+]);
+
 edit('src/app/globals.css', [
   ['--c-accent: 37 99 235;', '--c-accent: 215 31 51;'],
   ['--c-accent-hover: 29 78 216;', '--c-accent-hover: 185 28 48;'],
