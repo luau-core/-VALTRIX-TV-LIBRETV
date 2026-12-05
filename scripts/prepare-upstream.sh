@@ -7,8 +7,11 @@ UPSTREAM_COMMIT="ddb96fda25c3d671b9277fe2c23ec698176edc55"
 UPSTREAM_DIR=".libretv-upstream"
 
 rm -rf "$UPSTREAM_DIR"
-git clone --depth 1 --branch main "$UPSTREAM_REPO" "$UPSTREAM_DIR"
-git -C "$UPSTREAM_DIR" checkout --detach "$UPSTREAM_COMMIT"
+mkdir -p "$UPSTREAM_DIR"
+git -C "$UPSTREAM_DIR" init
+git -C "$UPSTREAM_DIR" remote add origin "$UPSTREAM_REPO"
+git -C "$UPSTREAM_DIR" fetch --depth 1 origin "$UPSTREAM_COMMIT"
+git -C "$UPSTREAM_DIR" checkout --detach FETCH_HEAD
 
 rm -rf src public
 mkdir -p src public
