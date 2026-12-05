@@ -1,0 +1,1000 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Valtrix TV</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: marca roja sobre negro vino. Barra superior con buscador y sugerencias, banner rotativo, filas horizontales, catálogo con filtros y panel lateral de detalle. */
+:root{
+  --bg:#09040a; --bg-glow:#2a070f; --surface:#150a0d; --surface-2:#211015; --line:#3a1920;
+  --fg:#f7eded; --muted:#b79da1; --accent:#d71f33; --accent-hi:#ff4256; --accent-fg:#fff; --gold:#ffc65c;
+  --fs:15px; --card:178px;
+  --font-display:'Sora','Inter',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{background:radial-gradient(1200px 500px at 50% -10%,var(--bg-glow),transparent 70%) var(--bg) no-repeat;background-color:var(--bg);
+  color:var(--fg);font-family:var(--font-body);line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+.wrap{max-width:1200px;margin:0 auto}
+:focus-visible{outline:2px solid var(--accent-hi);outline-offset:2px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:12px max(16px,env(safe-area-inset-left,0px))}
+.online-link{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding:9px 13px;border:1px solid var(--accent);border-radius:10px;color:var(--fg);font-weight:700;font-size:.78rem;text-decoration:none;background:color-mix(in srgb,var(--accent) 14%,transparent)}.online-link:hover{background:var(--accent);color:#fff}.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:1200px;margin:0 auto}
+.brand{font-family:var(--font-display);font-weight:800;font-size:1.25rem;letter-spacing:.14em;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0}
+.brand b{background:var(--accent);color:var(--accent-fg);padding:1px 8px;border-radius:6px;letter-spacing:.06em;font-size:1rem}
+nav.main{display:flex;gap:2px}
+nav.main button,.tabbar button{background:none;border:0;padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:600;position:relative}
+nav.main button:hover{color:var(--fg)}
+nav.main button[aria-current="page"]{color:var(--fg)}
+nav.main button[aria-current="page"]::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:2px;background:var(--accent);border-radius:2px}
+.searchbox{flex:1 1 240px;min-width:0;position:relative}
+.searchbox input{width:100%;padding:11px 16px 11px 40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);transition:border-color .2s,box-shadow .2s}
+.searchbox input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.searchbox svg{position:absolute;left:14px;top:50%;translate:0 -50%;width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:2}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 8px);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.6);transform-origin:top;animation:drop .18s ease-out both;max-height:70vh;overflow-y:auto}
+.sug[hidden]{display:none}
+.sug button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:8px 12px;animation:slide .25s ease-out both;animation-delay:calc(var(--i)*30ms)}
+.sug button:hover,.sug button[aria-selected="true"]{background:var(--surface-2)}
+.sug .mini{width:36px;height:48px;border-radius:6px;flex:none;display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:#fff;font-size:.8rem}
+.sug .tx{min-width:0;flex:1}
+.sug .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.sug .tx small{color:var(--muted)}
+.sug mark{background:none;color:var(--accent-hi);font-weight:700}
+.sug .all{justify-content:center;color:var(--accent-hi);font-weight:600;border-top:1px solid var(--line)}
+.tabbar{display:none}
+@media(max-width:820px){
+  nav.main{display:none}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+    padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));justify-content:space-around}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;font-size:.68rem;padding:4px 4px;gap:2px;flex:1;min-width:0}
+  .tabbar button span{font-size:1.15rem;line-height:1}
+  .tabbar button[aria-current="page"]{color:var(--accent-hi)}
+}
+.btn{border:1px solid var(--line);background:var(--surface-2);padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;color:var(--fg);transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.1}
+h2{font-size:1.15rem}
+.sub{color:var(--muted);margin:6px 0 0;max-width:64ch}
+.page{padding-top:22px;animation:fade .35s ease-out both}
+/* Banner */
+.hero{position:relative;border-radius:20px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;border:1px solid var(--line);margin-top:20px}
+.hero .bg{position:absolute;inset:0;animation:zoom 8s ease-out both}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,4,10,.92),rgba(9,4,10,.25) 70%),linear-gradient(0deg,rgba(9,4,10,.85),transparent 55%)}
+.hero .ghost{position:absolute;right:-1%;top:-14%;font-family:var(--font-display);font-weight:800;font-size:clamp(9rem,28vw,20rem);color:rgba(255,255,255,.07);line-height:1;pointer-events:none}
+.hero .in{position:relative;padding:28px;max-width:640px;display:grid;gap:12px;animation:rise .6s ease-out both}
+.hero .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:.9rem}
+.hero p{margin:0;color:#e4d3d5}
+.dots{position:absolute;right:20px;bottom:20px;display:flex;gap:6px}
+.dots button{width:8px;height:8px;border-radius:50%;border:0;background:rgba(255,255,255,.35);padding:0;transition:width .25s,background .25s}
+.dots button[aria-current="true"]{width:24px;border-radius:6px;background:var(--accent-hi)}
+.pill{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.14)}
+.pill.red{background:var(--accent);border-color:var(--accent)}
+.pill.gold{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+/* Filas y rejilla */
+.row{padding-top:26px}
+.row header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
+.row header button{background:none;border:0;color:var(--accent-hi);font-weight:600}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.rail .card{flex:0 0 var(--card);scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card),1fr));gap:16px;padding-block:18px}
+.card{min-width:0;background:none;border:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:8px;animation:rise .5s ease-out both;animation-delay:calc(min(var(--i,0),16)*35ms)}
+.art{aspect-ratio:2/3;max-width:100%;border-radius:12px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:12px;color:#fff;border:1px solid var(--line);transition:transform .25s,box-shadow .25s,border-color .25s}
+.art::before{display:none}
+.cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.15) 45%,transparent 65%),radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.45)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E")}
+.art>.cv{position:absolute;z-index:0}
+.art>*{position:relative;z-index:1}
+.art b{font-family:var(--font-display);font-weight:800;font-size:.92rem;line-height:1.15;letter-spacing:.05em;text-transform:uppercase;text-wrap:balance;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.card:hover .art{transform:translateY(-6px) scale(1.02);box-shadow:0 18px 40px rgba(215,31,51,.35);border-color:var(--accent)}
+.card .cap{font-size:.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:6px;padding-inline:2px}
+.star{color:var(--gold)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.66rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.5);color:#fff}
+.tag.s{background:var(--accent)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:var(--surface);border:0;padding:8px 14px;color:var(--muted);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+select{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);max-width:100%}
+.count{color:var(--muted);font-size:.9rem;margin-left:auto}
+.more{display:flex;justify-content:center;padding-bottom:12px}
+.empty{padding:56px 0;text-align:center;color:var(--muted)}
+/* Panel de detalle */
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(3,1,3,.7);opacity:0;transition:opacity .25s;display:flex;justify-content:flex-end}
+.scrim[hidden]{display:none}
+.scrim.open{opacity:1}
+.panel{width:min(520px,100%);height:100%;background:var(--surface);border-left:1px solid var(--line);overflow-y:auto;transform:translateX(40px);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.scrim.open .panel{transform:none;opacity:1}
+@media(max-width:620px){
+  .scrim{align-items:flex-end}
+  .panel{height:auto;max-height:92vh;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(60px)}
+}
+.panel .top{position:relative;aspect-ratio:16/9;display:flex;align-items:flex-end;padding:18px;overflow:hidden}
+.panel .top::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--surface),transparent 70%)}
+.panel .top .ghost{position:absolute;right:6px;top:-30px;font-family:var(--font-display);font-weight:800;font-size:11rem;color:rgba(255,255,255,.1);line-height:1}
+.panel .top h2{position:relative;z-index:1;font-size:1.6rem;line-height:1.1}
+.close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.55);font-size:1.1rem}
+.panel .body{padding:6px 20px 28px;display:grid;gap:16px}
+.panel .meta{display:flex;gap:8px;flex-wrap:wrap}
+.panel .syn{margin:0;color:#e6d6d8;font-size:1.02rem;line-height:1.6}
+.panel .orig{color:var(--muted);font-size:.9rem;margin:-6px 0 0}
+.panel .acts{display:flex;gap:8px;flex-wrap:wrap}
+.panel .fine{font-size:.8rem;color:var(--muted);margin:0}
+.panel .rail{padding-bottom:6px}
+.panel .rail .card{flex-basis:118px}
+.panel .rail .art b{font-size:.8rem}
+.panel .rail .art::before{font-size:4rem}
+/* Ajustes */
+.panelbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-top:16px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+.sw{appearance:none;width:44px;height:26px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .2s}
+.sw:checked{background:var(--accent);border-color:var(--accent)}
+.sw:checked::after{transform:translateX(18px);background:#fff}
+.swatch{display:flex;gap:8px}
+.swatch button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;padding:0}
+.swatch button[aria-pressed="true"]{border-color:#fff}
+video{width:100%;max-height:68vh;background:#000;border-radius:12px;display:block}
+.pl{display:grid;gap:8px;margin-top:12px}
+.pl button{text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pl button[aria-current="true"]{border-color:var(--accent)}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.note{margin-top:28px;padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:#1a0a0d;padding:10px 16px;border-radius:10px;z-index:90;font-weight:600;animation:rise .25s both}
+.toast[hidden]{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes slide{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:scaleY(.92)}to{opacity:1;transform:none}}
+@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root[data-motion="off"] *{animation:none!important;transition:none!important}
+</style>
+
+<header class="top">
+  <div class="bar">
+    <button class="brand" data-go="inicio" aria-label="VALTRIX TV, ir al inicio">VALTRIX<b>TV</b></button>
+    <nav class="main" id="nav" aria-label="Secciones"></nav><a class="online-link" href="/" aria-label="Abrir buscador online">BUSCAR ONLINE ↗</a>
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar películas y series 2016–2026" aria-label="Buscar" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug">
+      <div class="sug" id="sug" role="listbox" hidden></div>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="view"></main>
+<nav class="tabbar" id="tabs" aria-label="Secciones"></nav>
+<div class="scrim" id="scrim" hidden><aside class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Detalle"></aside></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ---------- Catálogo: [nombre, año, tipo (P/S), género, sinopsis, título original] ---------- */
+const M=[
+/* 2016 */
+["Zootrópolis",2016,"P","Animación","Una coneja policía y un zorro estafador investigan juntos una conspiración en una ciudad habitada por animales.","Zootopia"],
+["La llegada",2016,"P","Ciencia ficción","Una lingüista intenta comunicarse con extraterrestres que llegaron a la Tierra en naves misteriosas.","Arrival"],
+["Moana: Un mar de aventuras",2016,"P","Animación","Una joven polinesia navega por el océano con el semidiós Maui para salvar a su isla.","Moana"],
+["La La Land",2016,"P","Musical","Una actriz y un pianista de jazz persiguen sus sueños en Los Ángeles mientras su relación se pone a prueba."],
+["Luz de luna",2016,"P","Drama","Tres etapas en la vida de un joven afroamericano de Miami que busca su identidad.","Moonlight"],
+["Doctor Strange: Hechicero supremo",2016,"P","Superhéroes","Un neurocirujano pierde el uso de sus manos y descubre las artes místicas.","Doctor Strange"],
+["Rogue One: Una historia de Star Wars",2016,"P","Ciencia ficción","Un grupo de rebeldes intenta robar los planos de la Estrella de la Muerte.","Rogue One"],
+["Deadpool",2016,"P","Superhéroes","Un mercenario bocón con poder de curación busca vengarse del hombre que lo transformó."],
+["Capitán América: Civil War",2016,"P","Superhéroes","Los Vengadores se dividen por un acuerdo de control gubernamental.","Captain America: Civil War"],
+["Tren a Busan",2016,"P","Terror","Pasajeros de un tren en Corea del Sur luchan por sobrevivir a un brote zombi.","Train to Busan"],
+["Buscando a Dory",2016,"P","Animación","Dory, el pez con mala memoria, sale en busca de su familia.","Finding Dory"],
+["Talentos ocultos",2016,"P","Drama","Tres matemáticas afroamericanas de la NASA son clave en la carrera espacial.","Hidden Figures"],
+["Hasta el último hombre",2016,"P","Bélica","Un médico militar que se niega a portar armas salva vidas en la batalla de Okinawa.","Hacksaw Ridge"],
+["Manchester junto al mar",2016,"P","Drama","Un hombre vuelve a su pueblo tras la muerte de su hermano y debe cuidar de su sobrino.","Manchester by the Sea"],
+["Tu nombre",2016,"P","Animación","Dos adolescentes que no se conocen empiezan a intercambiar cuerpos.","Your Name Kimi no Na wa"],
+["No respires",2016,"P","Terror","Tres ladrones entran a la casa de un hombre ciego y descubren que no es una víctima fácil.","Don't Breathe"],
+["Sing: ¡Quién canta!",2016,"P","Animación","Un koala dueño de un teatro organiza un concurso de canto para salvar su negocio.","Sing"],
+["Animales fantásticos y dónde encontrarlos",2016,"P","Fantasía","Newt Scamander llega a Nueva York con una maleta llena de criaturas mágicas.","Fantastic Beasts and Where to Find Them"],
+["Stranger Things",2016,"S","Ciencia ficción","Un niño desaparece en un pueblo de los años 80 y sus amigos descubren fuerzas sobrenaturales."],
+["The Crown",2016,"S","Drama","El reinado de Isabel II y los hechos políticos y personales que marcaron su época."],
+["Westworld",2016,"S","Ciencia ficción","Un parque temático poblado por androides empieza a salirse de control."],
+/* 2017 */
+["¡Huye!",2017,"P","Terror","Un joven fotógrafo visita a la familia de su novia y descubre algo perturbador.","Get Out"],
+["Dunkerque",2017,"P","Bélica","La evacuación de soldados aliados en Dunkerque contada desde tierra, mar y aire.","Dunkirk"],
+["Coco",2017,"P","Animación","Un niño llega a la Tierra de los Muertos para descubrir la historia de su familia."],
+["Mujer Maravilla",2017,"P","Superhéroes","La princesa amazona Diana sale de su isla para detener una guerra.","Wonder Woman"],
+["Logan",2017,"P","Superhéroes","Un Wolverine envejecido protege a una niña con poderes similares a los suyos."],
+["Blade Runner 2049",2017,"P","Ciencia ficción","Un nuevo replicante descubre un secreto que podría sumir a la sociedad en el caos."],
+["Thor: Ragnarok",2017,"P","Superhéroes","Thor queda atrapado en un planeta de gladiadores mientras Asgard enfrenta su destino."],
+["Spider-Man: De regreso a casa",2017,"P","Superhéroes","Peter Parker equilibra la vida de estudiante con ser el héroe del barrio.","Spider-Man Homecoming"],
+["It: Eso",2017,"P","Terror","Un grupo de niños enfrenta a una entidad que toma la forma de un payaso en Derry.","It"],
+["Guardianes de la Galaxia Vol. 2",2017,"P","Superhéroes","Star-Lord conoce a su padre mientras el equipo es perseguido.","Guardians of the Galaxy Vol. 2"],
+["La forma del agua",2017,"P","Fantasía","Una conserje muda se enamora de una criatura anfibia retenida en un laboratorio secreto.","The Shape of Water"],
+["Tres anuncios por un crimen",2017,"P","Drama","Una madre pone carteles para exigir justicia por el asesinato de su hija.","Three Billboards Outside Ebbing, Missouri"],
+["Llámame por tu nombre",2017,"P","Romance","Durante un verano en Italia, un adolescente y un estudiante de posgrado viven un romance.","Call Me by Your Name"],
+["Baby: El aprendiz del crimen",2017,"P","Acción","Un joven conductor de escapes, que vive al ritmo de su música, intenta salir del mundo criminal.","Baby Driver"],
+["Star Wars: Los últimos Jedi",2017,"P","Ciencia ficción","Rey busca el apoyo de Luke Skywalker mientras la Resistencia es acorralada.","The Last Jedi"],
+["Jumanji: En la selva",2017,"P","Aventura","Cuatro adolescentes quedan atrapados dentro de un videojuego de aventuras.","Jumanji Welcome to the Jungle"],
+["Lady Bird",2017,"P","Comedia dramática","Una adolescente de Sacramento lidia con su madre y con el último año de colegio."],
+["Mi villano favorito 3",2017,"P","Animación","Gru conoce a su hermano gemelo y enfrenta a un villano obsesionado con los años 80.","Despicable Me 3"],
+["El gran showman",2017,"P","Musical","La historia de P. T. Barnum y el nacimiento del espectáculo circense moderno.","The Greatest Showman"],
+["Paddington 2",2017,"P","Comedia","El osito Paddington es acusado de un robo que no cometió."],
+["Dark",2017,"S","Ciencia ficción","La desaparición de un niño en un pueblo alemán revela secretos que cruzan varias generaciones."],
+["La casa de papel",2017,"S","Suspenso","Un grupo de ladrones liderado por el Profesor planea un asalto a la Fábrica Nacional de Moneda y Timbre.","Money Heist"],
+["El cuento de la criada",2017,"S","Drama","En una república totalitaria, una mujer es forzada a servir como criada reproductora.","The Handmaid's Tale"],
+["Ozark",2017,"S","Suspenso","Un asesor financiero traslada a su familia a los Ozarks para lavar dinero de un cártel."],
+["Mindhunter",2017,"S","Crimen","Dos agentes del FBI entrevistan a asesinos en serie para entender cómo piensan."],
+/* 2018 */
+["Pantera Negra",2018,"P","Superhéroes","T'Challa regresa a Wakanda para asumir el trono y enfrenta a un rival que cuestiona su legado.","Black Panther"],
+["Vengadores: Guerra del infinito",2018,"P","Superhéroes","Thanos busca las Gemas del Infinito mientras los héroes se unen para detenerlo.","Avengers: Infinity War"],
+["Los Increíbles 2",2018,"P","Animación","Elastigirl sale a luchar contra el crimen mientras Sr. Increíble cuida del hogar.","Incredibles 2"],
+["Un lugar en silencio",2018,"P","Terror","Una familia sobrevive en silencio frente a criaturas que cazan por el sonido.","A Quiet Place"],
+["Bohemian Rhapsody",2018,"P","Biografía","La historia de Queen y de su vocalista Freddie Mercury."],
+["Spider-Man: Un nuevo universo",2018,"P","Animación","Miles Morales se convierte en Spider-Man y conoce a otras versiones del héroe.","Spider-Man: Into the Spider-Verse"],
+["Misión: Imposible – Repercusión",2018,"P","Acción","Ethan Hunt y su equipo corren contra el tiempo tras una misión que sale mal.","Mission: Impossible - Fallout"],
+["Roma",2018,"P","Drama","Un año en la vida de una trabajadora doméstica en una familia de clase media de Ciudad de México."],
+["Nace una estrella",2018,"P","Drama","Un músico veterano descubre a una joven cantante y lanza su carrera mientras la suya decae.","A Star Is Born"],
+["Hereditary",2018,"P","Terror","Tras la muerte de la abuela, una familia descubre secretos aterradores sobre su linaje."],
+["Aquaman",2018,"P","Superhéroes","Arthur Curry debe reclamar el trono de Atlantis para evitar una guerra con la superficie."],
+["Green Book: Una amistad sin fronteras",2018,"P","Drama","Un chofer italoamericano acompaña a un pianista afroamericano en una gira por el sur de EE. UU.","Green Book"],
+["Venom",2018,"P","Superhéroes","Un periodista se une a un simbionte alienígena que le da poderes."],
+["Locamente millonarios",2018,"P","Comedia","Una profesora viaja a Singapur y descubre que su novio pertenece a una familia riquísima.","Crazy Rich Asians"],
+["Desaparecido",2018,"P","Suspenso","Un padre busca a su hija desaparecida a través de su computadora y sus redes.","Searching"],
+["Jurassic World: El reino caído",2018,"P","Aventura","Owen y Claire intentan rescatar a los dinosaurios de una erupción volcánica.","Jurassic World: Fallen Kingdom"],
+["Bumblebee",2018,"P","Ciencia ficción","En 1987, una adolescente conoce a un Autobot herido y lo esconde."],
+["Ant-Man y la Avispa",2018,"P","Superhéroes","Scott Lang y Hope van Dyne buscan a la madre de Hope en el reino cuántico.","Ant-Man and the Wasp"],
+["Ralph rompe internet",2018,"P","Animación","Ralph y Vanellope viajan a internet para salvar el videojuego de ella.","Ralph Breaks the Internet"],
+["Succession",2018,"S","Drama","Los hijos de un magnate de medios luchan por el control de la empresa familiar."],
+["Elite",2018,"S","Drama","Tres estudiantes de barrio popular entran a un colegio de élite y un crimen sacude a todos."],
+["Cobra Kai",2018,"S","Comedia dramática","Décadas después de El Karate Kid, la rivalidad entre Johnny y Daniel resurge."],
+/* 2019 */
+["Vengadores: Endgame",2019,"P","Superhéroes","Los héroes sobrevivientes intentan revertir el daño causado por Thanos.","Avengers: Endgame"],
+["Guasón",2019,"P","Drama","Un comediante fracasado de Gotham se hunde en la locura y nace el Joker.","Joker"],
+["Parásitos",2019,"P","Suspenso","Una familia pobre se infiltra en la vida de una familia rica de Seúl.","Parasite"],
+["Toy Story 4",2019,"P","Animación","Woody y sus amigos emprenden un viaje por carretera con Forky, el nuevo juguete de Bonnie."],
+["El rey león",2019,"P","Animación","Simba debe aceptar su destino como rey tras la muerte de su padre.","The Lion King"],
+["Frozen II",2019,"P","Animación","Elsa y Anna viajan más allá de Arendelle para descubrir el origen de los poderes de Elsa.","Frozen 2"],
+["1917",2019,"P","Bélica","Dos soldados británicos deben cruzar territorio enemigo para entregar un mensaje que salvará a 1.600 hombres."],
+["Había una vez... en Hollywood",2019,"P","Drama","Un actor en declive y su doble recorren la industria de Los Ángeles en 1969.","Once Upon a Time in Hollywood"],
+["Entre navajas y secretos",2019,"P","Misterio","Un detective investiga la muerte de un escritor millonario rodeado de su familia.","Knives Out"],
+["Capitana Marvel",2019,"P","Superhéroes","Carol Danvers se convierte en una de las heroínas más poderosas del universo.","Captain Marvel"],
+["Nosotros",2019,"P","Terror","Una familia en vacaciones es atacada por dobles siniestros de sí mismos.","Us"],
+["Spider-Man: Lejos de casa",2019,"P","Superhéroes","Peter Parker viaja por Europa y Nick Fury lo reclama para una nueva amenaza.","Spider-Man: Far From Home"],
+["Contra lo imposible",2019,"P","Drama","Ford contrata a Carroll Shelby para vencer a Ferrari en las 24 Horas de Le Mans.","Ford v Ferrari"],
+["El irlandés",2019,"P","Crimen","Un sicario recuerda décadas de vínculos con la mafia y el sindicalista Jimmy Hoffa.","The Irishman"],
+["Jojo Rabbit",2019,"P","Comedia dramática","Un niño alemán de la Juventud Hitleriana descubre que su madre esconde a una joven judía."],
+["Mujercitas",2019,"P","Drama","Las hermanas March crecen en Estados Unidos tras la Guerra Civil.","Little Women"],
+["Star Wars: El ascenso de Skywalker",2019,"P","Ciencia ficción","La Resistencia se enfrenta a la Primera Orden en la batalla final.","The Rise of Skywalker"],
+["John Wick 3: Parabellum",2019,"P","Acción","John Wick es perseguido por asesinos de todo el mundo tras romper las reglas.","John Wick: Chapter 3 - Parabellum"],
+["Midsommar",2019,"P","Terror","Una pareja viaja a un festival de verano en Suecia que resulta ser un ritual siniestro."],
+["Aladdín",2019,"P","Fantasía","Un joven ladrón encuentra una lámpara mágica y un genio que concede deseos.","Aladdin"],
+["It: Capítulo 2",2019,"P","Terror","Los miembros del Club de los Perdedores regresan a Derry 27 años después.","It Chapter Two"],
+["Rocketman",2019,"P","Biografía","La vida y el ascenso musical de Elton John."],
+["Historia de un matrimonio",2019,"P","Drama","Una pareja atraviesa un divorcio complicado entre Nueva York y Los Ángeles.","Marriage Story"],
+["¡Shazam!",2019,"P","Superhéroes","Un adolescente se transforma en un superhéroe adulto al pronunciar una palabra mágica.","Shazam!"],
+["Alita: Ángel de combate",2019,"P","Ciencia ficción","Una cíborg sin memoria descubre su pasado en una ciudad del siglo XXVI.","Alita: Battle Angel"],
+["Pokémon: Detective Pikachu",2019,"P","Aventura","Un joven y un Pikachu detective buscan al padre desaparecido del chico.","Pokemon Detective Pikachu"],
+["The Mandalorian",2019,"S","Ciencia ficción","Un cazarrecompensas solitario protege a un misterioso niño en los confines de la galaxia."],
+["The Boys",2019,"S","Superhéroes","Un grupo de vigilantes se enfrenta a superhéroes corruptos respaldados por una corporación."],
+["Chernobyl",2019,"S","Drama","La catástrofe nuclear de 1986 y el esfuerzo por contener sus consecuencias."],
+["The Witcher",2019,"S","Fantasía","Geralt de Rivia, un cazador de monstruos, es arrastrado a una guerra de reinos."],
+["Euphoria",2019,"S","Drama","Un grupo de adolescentes enfrenta adicciones, identidad y amor."],
+/* 2020 */
+["Soul",2020,"P","Animación","Un profesor de música cae en el Más Allá y lucha por volver a la vida."],
+["Tenet",2020,"P","Ciencia ficción","Un agente aprende a manipular el flujo del tiempo para evitar una guerra mundial."],
+["Onward",2020,"P","Animación","Dos hermanos elfos buscan un hechizo para pasar un día más con su padre fallecido.","Onward"],
+["Sonic: La película",2020,"P","Aventura","El erizo azul huye a la Tierra y se alía con un policía local.","Sonic the Hedgehog"],
+["Aves de presa",2020,"P","Superhéroes","Harley Quinn se une a otras heroínas para proteger a una joven en Gotham.","Birds of Prey"],
+["El hombre invisible",2020,"P","Terror","Una mujer escapa de su violento novio, quien parece acosarla pese a haberse suicidado.","The Invisible Man"],
+["Nomadland",2020,"P","Drama","Tras perderlo todo, una mujer recorre el oeste de EE. UU. en su furgoneta."],
+["Una joven prometedora",2020,"P","Suspenso","Una mujer busca vengarse de los hombres que se aprovechan de otras.","Promising Young Woman"],
+["Palm Springs",2020,"P","Comedia","Dos invitados a una boda quedan atrapados en un bucle temporal."],
+["Mujer Maravilla 1984",2020,"P","Superhéroes","Diana Prince enfrenta a un empresario que puede conceder deseos.","Wonder Woman 1984"],
+["Enola Holmes",2020,"P","Misterio","La hermana menor de Sherlock investiga la desaparición de su madre."],
+["Mulán",2020,"P","Fantasía","Una joven se disfraza de hombre para tomar el lugar de su padre en el ejército imperial.","Mulan"],
+["Más allá de la luna",2020,"P","Animación","Una niña construye una nave para llegar a la luna y probar que existe una diosa.","Over the Moon"],
+["Bad Boys para siempre",2020,"P","Acción","Los detectives Mike y Marcus enfrentan a un nuevo enemigo.","Bad Boys for Life"],
+["Bridgerton",2020,"S","Romance","La alta sociedad londinense de la Regencia: amor, escándalos y secretos."],
+["Gambito de dama",2020,"S","Drama","Una joven prodigio del ajedrez lucha contra la adicción mientras asciende al éxito.","The Queen's Gambit"],
+["Ted Lasso",2020,"S","Comedia","Un entrenador de fútbol americano es contratado para dirigir un equipo de fútbol inglés."],
+/* 2021 */
+["Dune",2021,"P","Ciencia ficción","Paul Atreides viaja a Arrakis, el planeta del desierto, donde se disputa la especia más valiosa."],
+["Spider-Man: Sin camino a casa",2021,"P","Superhéroes","Peter Parker pide ayuda al Doctor Strange y abre una grieta en el multiverso.","Spider-Man: No Way Home"],
+["Sin tiempo para morir",2021,"P","Acción","James Bond sale del retiro para rescatar a un científico secuestrado.","No Time to Die"],
+["Encanto",2021,"P","Animación","Una familia colombiana vive con poderes mágicos, salvo Mirabel."],
+["Luca",2021,"P","Animación","Un monstruo marino vive un verano inolvidable en la Riviera italiana."],
+["Shang-Chi y la leyenda de los Diez Anillos",2021,"P","Superhéroes","Shang-Chi debe enfrentar el pasado del que huyó.","Shang-Chi"],
+["Eternals",2021,"P","Superhéroes","Seres inmortales salen de las sombras para proteger a la humanidad.","Eternals"],
+["Viuda Negra",2021,"P","Superhéroes","Natasha Romanoff confronta los capítulos oscuros de su pasado.","Black Widow"],
+["Free Guy",2021,"P","Comedia","Un personaje de un videojuego descubre que vive en un mundo virtual."],
+["El Escuadrón Suicida",2021,"P","Superhéroes","Presos peligrosos son enviados a una misión suicida en una isla.","The Suicide Squad"],
+["Un lugar en silencio II",2021,"P","Terror","La familia Abbott sale de su refugio y descubre que no es la única amenaza.","A Quiet Place Part II"],
+["Raya y el último dragón",2021,"P","Animación","Una guerrera busca al último dragón para salvar a su reino.","Raya and the Last Dragon"],
+["Los Cazafantasmas: Más allá",2021,"P","Comedia","Una familia descubre su vínculo con los Cazafantasmas originales.","Ghostbusters: Afterlife"],
+["Venom: Carnage liberado",2021,"P","Superhéroes","Venom y Eddie Brock enfrentan al asesino Cletus Kasady.","Venom: Let There Be Carnage"],
+["Cruella",2021,"P","Comedia","La juventud de Estella en el Londres de los años 70 y su transformación en Cruella."],
+["Godzilla vs. Kong",2021,"P","Acción","Los dos titanes se enfrentan mientras un grupo humano busca respuestas.","Godzilla vs. Kong"],
+["Los Mitchell contra las máquinas",2021,"P","Animación","Una familia común debe detener el levantamiento de los robots.","The Mitchells vs. the Machines"],
+["No mires arriba",2021,"P","Comedia","Dos astrónomos intentan avisar al mundo de que un cometa destruirá la Tierra.","Don't Look Up"],
+["CODA: Señales del corazón",2021,"P","Drama","La única oyente de una familia sorda sueña con estudiar música.","CODA"],
+["Belfast",2021,"P","Drama","Un niño crece en Belfast en 1969, en medio de los disturbios de la ciudad."],
+["Matrix Resurrecciones",2021,"P","Ciencia ficción","Neo vuelve a una realidad que ya no reconoce.","The Matrix Resurrections"],
+["Rápidos y furiosos 9",2021,"P","Acción","Dom Toretto enfrenta a su propio hermano.","F9 The Fast Saga"],
+["El juego del calamar",2021,"S","Suspenso","Personas endeudadas compiten en juegos infantiles mortales por un premio millonario.","Squid Game"],
+["Arcane",2021,"S","Animación","Dos hermanas quedan en bandos opuestos en las ciudades de Piltover y Zaun.","Arcane League of Legends"],
+["WandaVision",2021,"S","Superhéroes","Wanda y Visión viven una vida de sitcom que esconde algo extraño."],
+["Loki",2021,"S","Superhéroes","El dios del engaño trabaja para una agencia que vigila el tiempo."],
+["Invencible",2021,"S","Animación","Un adolescente hereda los poderes de su padre, el héroe más poderoso de la Tierra.","Invincible"],
+["Lupin",2021,"S","Misterio","Un ladrón carismático busca vengar a su padre inspirado en Arsène Lupin."],
+["Yellowjackets",2021,"S","Suspenso","Un equipo juvenil de fútbol sobrevive a un accidente aéreo y sus secuelas décadas después."],
+["The White Lotus",2021,"S","Comedia dramática","Huéspedes y empleados de un resort de lujo viven una semana tensa."],
+/* 2022 */
+["Top Gun: Maverick",2022,"P","Acción","Maverick regresa para entrenar a una nueva generación de pilotos en una misión peligrosa."],
+["Avatar: El camino del agua",2022,"P","Ciencia ficción","Jake Sully y Neytiri protegen a su familia en los océanos de Pandora.","Avatar: The Way of Water"],
+["The Batman",2022,"P","Suspenso","Batman investiga a un asesino que ataca a la élite de Gotham."],
+["Todo en todas partes al mismo tiempo",2022,"P","Ciencia ficción","Una dueña de lavandería salta entre universos para salvar al multiverso.","Everything Everywhere All at Once"],
+["Doctor Strange en el multiverso de la locura",2022,"P","Superhéroes","Strange cruza el multiverso para proteger a una joven con un poder único.","Doctor Strange in the Multiverse of Madness"],
+["Pantera Negra: Wakanda por siempre",2022,"P","Superhéroes","Wakanda enfrenta una nueva amenaza tras la muerte del rey T'Challa.","Black Panther: Wakanda Forever"],
+["Nop",2022,"P","Terror","Dos hermanos que crían caballos en un rancho descubren algo extraño en el cielo.","Nope"],
+["Red",2022,"P","Animación","Una niña de 13 años se transforma en un panda rojo gigante cuando se emociona.","Turning Red"],
+["El gato con botas: El último deseo",2022,"P","Animación","El gato busca una estrella mágica para recuperar sus siete vidas perdidas.","Puss in Boots: The Last Wish"],
+["Jurassic World: Dominio",2022,"P","Aventura","Humanos y dinosaurios conviven en un mundo que ya cambió.","Jurassic World Dominion"],
+["Thor: Amor y trueno",2022,"P","Superhéroes","Thor busca la paz interior hasta que Gorr amenaza a los dioses.","Thor: Love and Thunder"],
+["El menú",2022,"P","Suspenso","Una pareja viaja a una isla para cenar en un restaurante de lujo con un menú inquietante.","The Menu"],
+["Glass Onion: Un misterio de Knives Out",2022,"P","Misterio","El detective Benoit Blanc viaja a una isla griega para resolver un nuevo caso.","Glass Onion"],
+["Elvis",2022,"P","Biografía","La vida de Elvis Presley, vista a través de su manager, el coronel Tom Parker."],
+["Sonríe",2022,"P","Terror","Una psiquiatra es perseguida por una entidad tras presenciar un suceso traumático.","Smile"],
+["Minions: El origen de Gru",2022,"P","Animación","El joven Gru, de 11 años, planea convertirse en supervillano con ayuda de los Minions.","Minions: The Rise of Gru"],
+["Pinocho de Guillermo del Toro",2022,"P","Animación","Una versión sombría y poética del niño de madera, ambientada en la Italia fascista.","Guillermo del Toro's Pinocchio"],
+["Sonic 2: La película",2022,"P","Aventura","Sonic y Tails buscan una esmeralda antes de que lo haga el Dr. Robotnik.","Sonic the Hedgehog 2"],
+["Bullet Train",2022,"P","Acción","Un grupo de asesinos coincide en un tren bala a Kioto.","Tren bala"],
+["El hombre del norte",2022,"P","Aventura","Un príncipe vikingo busca vengar la muerte de su padre.","The Northman"],
+["Sin novedad en el frente",2022,"P","Bélica","Un joven soldado alemán vive los horrores de la Primera Guerra Mundial.","All Quiet on the Western Front"],
+["Los espíritus de la isla",2022,"P","Comedia dramática","En una isla irlandesa, la amistad de dos hombres se rompe de forma abrupta.","The Banshees of Inisherin"],
+["Tár",2022,"P","Drama","Una célebre directora de orquesta ve cómo su carrera se desmorona."],
+["Barbarian",2022,"P","Terror","Una mujer descubre que la casa que alquiló ya está ocupada y esconde algo."],
+["Prey",2022,"P","Acción","Una guerrera comanche enfrenta a un depredador alienígena en 1719."],
+["Lightyear",2022,"P","Animación","El origen del guardián espacial que inspiró al juguete Buzz Lightyear."],
+["El teléfono negro",2022,"P","Terror","Un niño secuestrado recibe llamadas de las víctimas anteriores a través de un teléfono roto.","The Black Phone"],
+["House of the Dragon",2022,"S","Fantasía","Los Targaryen luchan por el Trono de Hierro, 200 años antes de Juego de tronos."],
+["Merlina",2022,"S","Comedia","Merlina Addams investiga misterios en la academia Nevermore.","Wednesday"],
+["Severance",2022,"S","Ciencia ficción","Empleados se someten a un procedimiento que separa sus recuerdos del trabajo y de su vida personal."],
+["The Bear",2022,"S","Comedia dramática","Un chef de alta cocina regresa a Chicago para manejar el restaurante familiar."],
+["Andor",2022,"S","Ciencia ficción","Cassian Andor se une a la rebelión contra el Imperio."],
+["Reacher",2022,"S","Acción","Un ex policía militar investiga un caso en un pequeño pueblo de Georgia."],
+/* 2023 */
+["Barbie",2023,"P","Comedia","Barbie abandona Barbieland para vivir en el mundo real."],
+["Oppenheimer",2023,"P","Drama","La historia de J. Robert Oppenheimer y la creación de la bomba atómica."],
+["Spider-Man: A través del Spider-Verso",2023,"P","Animación","Miles Morales viaja por el multiverso y enfrenta a una sociedad de Spider-Men.","Spider-Man: Across the Spider-Verse"],
+["Super Mario Bros.: La película",2023,"P","Animación","Mario y Luigi, fontaneros de Brooklyn, llegan al Reino Champiñón.","The Super Mario Bros. Movie"],
+["John Wick 4",2023,"P","Acción","John Wick enfrenta a la Alta Mesa en su último gran enfrentamiento.","John Wick: Chapter 4"],
+["Guardianes de la Galaxia Vol. 3",2023,"P","Superhéroes","El equipo se une para proteger a uno de los suyos.","Guardians of the Galaxy Vol. 3"],
+["Misión: Imposible – Sentencia mortal Parte 1",2023,"P","Acción","Ethan Hunt persigue un arma que podría controlar el futuro.","Mission: Impossible - Dead Reckoning Part One"],
+["Wonka",2023,"P","Fantasía","Los inicios del chocolatero Willy Wonka."],
+["Pobres criaturas",2023,"P","Fantasía","Una joven revivida por un científico descubre el mundo a su manera.","Poor Things"],
+["Los asesinos de la luna",2023,"P","Crimen","Una serie de asesinatos a miembros de la nación Osage en la Oklahoma de los años 20.","Killers of the Flower Moon"],
+["Los que se quedan",2023,"P","Comedia dramática","Un profesor y un alumno pasan juntos las vacaciones de Navidad en un internado.","The Holdovers"],
+["Vidas pasadas",2023,"P","Romance","Dos amigos de la infancia se reencuentran décadas después.","Past Lives"],
+["Anatomía de una caída",2023,"P","Drama","Una escritora es acusada de la muerte de su esposo.","Anatomy of a Fall"],
+["La zona de interés",2023,"P","Drama","La vida cotidiana de una familia junto al campo de Auschwitz.","The Zone of Interest"],
+["Rápidos y furiosos X",2023,"P","Acción","Dom Toretto y su familia enfrentan a un enemigo del pasado.","Fast X"],
+["Indiana Jones y el dial del destino",2023,"P","Aventura","Indiana Jones persigue un artefacto antiguo de Arquímedes.","Indiana Jones and the Dial of Destiny"],
+["La Sirenita",2023,"P","Fantasía","Ariel sueña con vivir en la superficie.","The Little Mermaid"],
+["Elementos",2023,"P","Animación","Una chica de fuego y un chico de agua se enamoran en Ciudad Elemental.","Elemental"],
+["Saltburn",2023,"P","Suspenso","Un estudiante de Oxford es invitado a la finca de su compañero."],
+["Napoleón",2023,"P","Biografía","Ascenso y caída de Napoleón Bonaparte y su relación con Josefina.","Napoleon"],
+["Las Marvels",2023,"P","Superhéroes","Tres heroínas intercambian lugares cada vez que usan sus poderes.","The Marvels"],
+["Aquaman y el reino perdido",2023,"P","Superhéroes","Aquaman y su hermano Orm deben unirse contra un enemigo del pasado.","Aquaman and the Lost Kingdom"],
+["Five Nights at Freddy's: La película",2023,"P","Terror","Un guardia nocturno descubre que los animatrónicos de una pizzería cobran vida.","Five Nights at Freddy's"],
+["Creed III",2023,"P","Drama","Adonis Creed enfrenta a un amigo de su pasado en el cuadrilátero."],
+["Evil Dead: El despertar",2023,"P","Terror","Dos hermanas se enfrentan a demonios en un edificio de Los Ángeles.","Evil Dead Rise"],
+["Háblame",2023,"P","Terror","Un grupo de jóvenes usa una mano embalsamada para contactar espíritus.","Talk to Me"],
+["M3GAN",2023,"P","Terror","Una muñeca con inteligencia artificial protege a una niña a cualquier costo."],
+["El niño y la garza",2023,"P","Animación","Un niño de la Segunda Guerra Mundial entra a un mundo fantástico.","The Boy and the Heron"],
+["Godzilla Minus One",2023,"P","Acción","Un piloto de la posguerra japonesa enfrenta a Godzilla."],
+["La sociedad de la nieve",2023,"P","Drama","La historia real de los sobrevivientes del accidente aéreo en los Andes en 1972.","Society of the Snow"],
+["Los juegos del hambre: Balada de pájaros cantores y serpientes",2023,"P","Ciencia ficción","El joven Coriolanus Snow mentoriza a una tributo del Distrito 12.","The Hunger Games: The Ballad of Songbirds & Snakes"],
+["Nimona",2023,"P","Animación","Un caballero acusado de un crimen se une a una cambiaformas."],
+["Ant-Man y la Avispa: Quantumania",2023,"P","Superhéroes","La familia Lang queda atrapada en el reino cuántico.","Ant-Man and the Wasp: Quantumania"],
+["Scream VI",2023,"P","Terror","Los sobrevivientes de Ghostface se mudan a Nueva York.","Scream 6"],
+["El justiciero 3",2023,"P","Acción","Robert McCall se enfrenta a la mafia en el sur de Italia.","The Equalizer 3"],
+["The Last of Us",2023,"S","Drama","Un contrabandista escolta a una adolescente por un EE. UU. devastado por una infección."],
+["One Piece",2023,"S","Aventura","Monkey D. Luffy y su tripulación buscan el tesoro más grande del mundo."],
+["Beef",2023,"S","Comedia dramática","Un incidente de tráfico desata una guerra entre dos desconocidos."],
+/* 2024 */
+["Dune: Parte dos",2024,"P","Ciencia ficción","Paul Atreides se une a los Fremen para vengarse de quienes destruyeron a su familia.","Dune: Part Two"],
+["Deadpool y Wolverine",2024,"P","Superhéroes","Deadpool y Wolverine se unen en una misión que pone a prueba su amistad.","Deadpool & Wolverine"],
+["Intensamente 2",2024,"P","Animación","Riley entra a la adolescencia y llegan nuevas emociones a su mente.","Inside Out 2"],
+["Furiosa: De la saga Mad Max",2024,"P","Acción","El origen de Furiosa antes de unirse a Max.","Furiosa A Mad Max Saga"],
+["Wicked",2024,"P","Musical","La amistad entre Elphaba y Glinda antes de que ambas se convirtieran en la Bruja Mala y la Bruja Buena."],
+["Gladiador II",2024,"P","Acción","Lucio, hijo de Máximo, entra a la arena del Coliseo.","Gladiator II"],
+["Civil War",2024,"P","Acción","Periodistas atraviesan un EE. UU. dividido por una guerra civil."],
+["Godzilla y Kong: El nuevo imperio",2024,"P","Acción","Godzilla y Kong se unen para enfrentar una amenaza oculta.","Godzilla x Kong: The New Empire"],
+["Kung Fu Panda 4",2024,"P","Animación","Po debe escoger a su sucesor como Guerrero Dragón."],
+["Mi villano favorito 4",2024,"P","Animación","Gru y su familia deben esconderse de un villano que escapó de la cárcel.","Despicable Me 4"],
+["Moana 2",2024,"P","Animación","Moana emprende un nuevo viaje por los mares de Oceanía."],
+["Mufasa: El rey león",2024,"P","Animación","Los orígenes de Mufasa antes de convertirse en rey.","Mufasa: The Lion King"],
+["Sonic 3: La película",2024,"P","Aventura","Sonic y sus amigos enfrentan a Shadow.","Sonic the Hedgehog 3"],
+["Anora",2024,"P","Comedia dramática","Una bailarina de Brooklyn se casa con el hijo de un oligarca ruso."],
+["La sustancia",2024,"P","Terror","Una actriz en declive prueba un tratamiento que crea una versión más joven de sí misma.","The Substance"],
+["Rivales",2024,"P","Drama","Una ex tenista prodigio entrena a su esposo y se reencuentra con un antiguo rival.","Challengers"],
+["Beetlejuice Beetlejuice",2024,"P","Comedia","La familia Deetz regresa a Winter River."],
+["Alien: Romulus",2024,"P","Terror","Jóvenes colonos exploran una estación espacial abandonada."],
+["Un lugar en silencio: Día uno",2024,"P","Terror","El comienzo de la invasión de las criaturas, vista desde Nueva York.","A Quiet Place: Day One"],
+["Twisters",2024,"P","Aventura","Cazatormentas enfrentan tornados devastadores en Oklahoma."],
+["Guasón: Folie à Deux",2024,"P","Musical","Arthur Fleck vive en Arkham y se cruza con Harley Quinn.","Joker: Folie à Deux"],
+["Venom: El último baile",2024,"P","Superhéroes","Venom y Eddie son perseguidos por ambos mundos.","Venom: The Last Dance"],
+["Cónclave",2024,"P","Suspenso","Un cardenal organiza el cónclave para elegir al nuevo papa.","Conclave"],
+["El brutalista",2024,"P","Drama","Un arquitecto húngaro sobreviviente del Holocausto emigra a EE. UU.","The Brutalist"],
+["Un completo desconocido",2024,"P","Biografía","Los inicios de Bob Dylan en la escena folk de Nueva York.","A Complete Unknown"],
+["Nosferatu",2024,"P","Terror","Una nueva versión del clásico vampírico de 1922, dirigida por Robert Eggers."],
+["Longlegs",2024,"P","Terror","Una agente del FBI investiga una serie de asesinatos con un patrón oculto."],
+["El planeta de los simios: Nuevo reino",2024,"P","Ciencia ficción","Generaciones después de César, un joven simio descubre su destino.","Kingdom of the Planet of the Apes"],
+["Los Cazafantasmas: Imperio helado",2024,"P","Comedia","Los Spengler enfrentan una amenaza que congela Nueva York.","Ghostbusters: Frozen Empire"],
+["Bad Boys: Hasta la muerte",2024,"P","Acción","Mike y Marcus son perseguidos tras la muerte de su capitán.","Bad Boys: Ride or Die"],
+["Robot salvaje",2024,"P","Animación","Un robot náufrago en una isla aprende a convivir con animales.","The Wild Robot"],
+["Emilia Pérez",2024,"P","Musical","Una abogada ayuda a un capo del narco a dejar su vida y comenzar otra."],
+["Flow",2024,"P","Animación","Un gato sobrevive con otros animales en un mundo inundado."],
+["Sonríe 2",2024,"P","Terror","Una estrella del pop es acosada por una entidad en plena gira.","Smile 2"],
+["Terrifier 3",2024,"P","Terror","Art el Payaso regresa en Navidad."],
+["Shōgun",2024,"S","Drama","Un navegante inglés llega al Japón feudal en medio de luchas por el poder.","Shogun"],
+["Bebé reno",2024,"S","Drama","Un comediante es acosado por una mujer que conoce en un bar.","Baby Reindeer"],
+["Fallout",2024,"S","Ciencia ficción","Habitantes de un refugio salen a un mundo posnuclear."],
+["El Pingüino",2024,"S","Crimen","Oz Cobb sube en el crimen organizado de Gotham.","The Penguin"],
+["El problema de los 3 cuerpos",2024,"S","Ciencia ficción","Un grupo de científicos descubre una amenaza para la humanidad.","3 Body Problem"],
+/* 2025 */
+["Pecadores",2025,"P","Terror","Dos hermanos gemelos abren un bar en el sur de EE. UU. de los años 30 y atraen algo oscuro.","Sinners"],
+["Superman",2025,"P","Superhéroes","Clark Kent equilibra su herencia kryptoniana y su vida humana."],
+["Thunderbolts*",2025,"P","Superhéroes","Antihéroes forman un equipo improbable en una misión peligrosa."],
+["Los 4 Fantásticos: Primeros pasos",2025,"P","Superhéroes","La primera familia de Marvel enfrenta a Galactus.","The Fantastic Four: First Steps"],
+["Misión: Imposible – Sentencia final",2025,"P","Acción","Ethan Hunt enfrenta a la Entidad en su misión más peligrosa.","Mission: Impossible - The Final Reckoning"],
+["Jurassic World: El renacer",2025,"P","Aventura","Un equipo viaja a una isla tropical para obtener ADN de dinosaurios.","Jurassic World Rebirth"],
+["Zootrópolis 2",2025,"P","Animación","Judy y Nick investigan un nuevo misterio en Zootrópolis.","Zootopia 2"],
+["Avatar: Fuego y cenizas",2025,"P","Ciencia ficción","Los Sully enfrentan al clan Na'vi del fuego.","Avatar: Fire and Ash"],
+["Wicked: Por siempre",2025,"P","Musical","La continuación de Wicked, con Elphaba y Glinda en bandos opuestos.","Wicked: For Good"],
+["Las guerreras K-pop",2025,"P","Animación","Un grupo de estrellas del K-pop caza demonios en secreto.","KPop Demon Hunters"],
+["Ne Zha 2",2025,"P","Animación","Ne Zha y Ao Bing buscan una forma de sobrevivir tras la Tribulación del Rayo."],
+["Lilo & Stitch",2025,"P","Fantasía","Una niña hawaiana adopta a un alienígena que cree un perro."],
+["Cómo entrenar a tu dragón",2025,"P","Fantasía","Hipo y Chimuelo se hacen amigos pese a la rivalidad entre vikingos y dragones.","How to Train Your Dragon"],
+["F1: La película",2025,"P","Acción","Un piloto veterano regresa a la Fórmula 1 para guiar a un joven talento.","F1"],
+["Una película de Minecraft",2025,"P","Aventura","Cuatro inadaptados quedan atrapados en el Mundo Superior.","A Minecraft Movie"],
+["Destino final: Lazos de sangre",2025,"P","Terror","Una joven descubre que su familia está marcada por la muerte.","Final Destination Bloodlines"],
+["28 años después",2025,"P","Terror","Casi tres décadas después del virus de la furia, un grupo sobrevive en una isla.","28 Years Later"],
+["Armas",2025,"P","Terror","Un pueblo se pregunta por qué todos los niños de una clase desaparecieron una noche.","Weapons"],
+["El conjuro 4: Últimos ritos",2025,"P","Terror","Ed y Lorraine Warren enfrentan un último caso.","The Conjuring: Last Rites"],
+["Una batalla tras otra",2025,"P","Acción","Un ex revolucionario intenta reencontrarse con su hija.","One Battle After Another"],
+["Frankenstein",2025,"P","Fantasía","Guillermo del Toro adapta la novela de Mary Shelley."],
+["Marty Supreme",2025,"P","Comedia dramática","Un joven jugador de tenis de mesa persigue la fama en los años 50."],
+["Bugonia",2025,"P","Ciencia ficción","Dos hombres secuestran a la directora de una empresa creyendo que es una alienígena."],
+["Depredador: Badlands",2025,"P","Ciencia ficción","Un joven depredador cazador viaja a un planeta hostil.","Predator: Badlands"],
+["Materialistas",2025,"P","Romance","Una casamentera de Nueva York se debate entre dos pretendientes.","Materialists"],
+["Mickey 17",2025,"P","Ciencia ficción","Un trabajador desechable en una misión espacial es clonado cada vez que muere."],
+["Capitán América: Un nuevo mundo",2025,"P","Superhéroes","Sam Wilson asume el escudo y enfrenta una conspiración internacional.","Captain America: Brave New World"],
+["Elio",2025,"P","Animación","Un niño es confundido con el embajador de la Tierra ante la galaxia."],
+["Tron: Ares",2025,"P","Ciencia ficción","Un programa de inteligencia artificial llega al mundo real.","TRON: Ares"],
+["El teléfono negro 2",2025,"P","Terror","El Raptor regresa para atormentar a Finn y a su hermana.","Black Phone 2"],
+["Adolescencia",2025,"S","Drama","Un niño de 13 años es arrestado por el asesinato de una compañera.","Adolescence"],
+["The Pitt",2025,"S","Drama","Un turno de 15 horas en la sala de urgencias de un hospital de Pittsburgh, hora por hora."],
+["Pluribus",2025,"S","Ciencia ficción","Serie de ciencia ficción creada por Vince Gilligan, el creador de Breaking Bad."],
+/* 2026 (estrenos programados) */
+["Toy Story 5",2026,"P","Animación","Nueva entrega de la saga de juguetes de Pixar."],
+["The Super Mario Galaxy Movie",2026,"P","Animación","Nueva aventura de Mario y Luigi.","Super Mario Galaxy"],
+["Vengadores: Doomsday",2026,"P","Superhéroes","Nueva película de los Vengadores con Doctor Doom como amenaza.","Avengers: Doomsday"],
+["Spider-Man: Un nuevo día",2026,"P","Superhéroes","Nueva película de Spider-Man protagonizada por Tom Holland.","Spider-Man: Brand New Day"],
+["Proyecto Hail Mary",2026,"P","Ciencia ficción","Un profesor de ciencias despierta solo en una nave espacial y debe salvar a la Tierra.","Project Hail Mary"],
+["Michael",2026,"P","Biografía","Película biográfica sobre Michael Jackson."],
+["The Mandalorian & Grogu",2026,"P","Ciencia ficción","Película del universo Star Wars con Din Djarin y Grogu."],
+["Supergirl",2026,"P","Superhéroes","Nueva película de DC protagonizada por Kara Zor-El."],
+["Hoppers",2026,"P","Animación","Una joven transfiere su mente a un castor robot para comunicarse con la naturaleza."],
+["Scream 7",2026,"P","Terror","Nueva entrega de la saga de terror Scream."],
+["El diablo viste a la moda 2",2026,"P","Comedia","Continuación de la comedia sobre la revista de moda Runway.","The Devil Wears Prada 2"]
+];
+M.push(...[
+/* 2016 */
+["Capitán Fantástico",2016,"P","Drama","Un padre cría a sus hijos lejos de la civilización y debe enfrentarse al mundo real tras la muerte de su esposa.","Captain Fantastic"],
+["La chica del tren",2016,"P","Suspenso","Una mujer divorciada presencia desde el tren algo que la involucra en una desaparición.","The Girl on the Train"],
+["Sully",2016,"P","Drama","El piloto Chesley Sullenberger aterriza un avión en el río Hudson y enfrenta una investigación."],
+["Escuadrón suicida",2016,"P","Superhéroes","Villanos presos son reclutados por el gobierno para una misión peligrosa.","Suicide Squad"],
+["X-Men: Apocalipsis",2016,"P","Superhéroes","Los X-Men enfrentan al primer mutante, un ser inmortal que busca destruir el mundo.","X-Men: Apocalypse"],
+["Batman v Superman: El origen de la justicia",2016,"P","Superhéroes","Batman y Superman se enfrentan mientras una nueva amenaza se acerca.","Batman v Superman: Dawn of Justice"],
+["Jason Bourne",2016,"P","Acción","Bourne regresa tras años escondido, empujado por nuevos secretos de su pasado."],
+["Star Trek: Sin límites",2016,"P","Ciencia ficción","La tripulación del Enterprise es atacada en un planeta desconocido.","Star Trek Beyond"],
+["Kubo y las dos cuerdas mágicas",2016,"P","Animación","Un niño con un shamisen mágico busca la armadura de su padre samurái.","Kubo and the Two Strings"],
+["Mascotas",2016,"P","Animación","Lo que hacen las mascotas de Nueva York cuando sus dueños no están.","The Secret Life of Pets"],
+["Trolls",2016,"P","Animación","Una princesa troll y un gruñón deben rescatar a sus amigos."],
+["Animales nocturnos",2016,"P","Suspenso","Una galerista recibe una novela de su ex esposo que la inquieta profundamente.","Nocturnal Animals"],
+["Pasajeros",2016,"P","Ciencia ficción","Dos pasajeros despiertan décadas antes de tiempo en una nave de colonización.","Passengers"],
+["Cazafantasmas",2016,"P","Comedia","Cuatro mujeres forman un equipo para atrapar fantasmas en Nueva York.","Ghostbusters"],
+["Fleabag",2016,"S","Comedia dramática","Una joven londinense enfrenta el duelo y su vida amorosa con humor ácido."],
+["This Is Us",2016,"S","Drama","La vida de una familia en distintas épocas, desde el nacimiento de los trillizos Pearson."],
+["Atlanta",2016,"S","Comedia","Dos primos intentan abrirse paso en la escena del rap de Atlanta."],
+["Luke Cage",2016,"S","Superhéroes","Un hombre con piel indestructible protege Harlem."],
+["Lucifer",2016,"S","Fantasía","El diablo se aburre del infierno y ayuda a la policía de Los Ángeles."],
+/* 2017 */
+["La bella y la bestia",2017,"P","Fantasía","Bella, una joven lectora, se enamora de la Bestia, un príncipe hechizado.","Beauty and the Beast"],
+["Kong: La isla calavera",2017,"P","Aventura","Un equipo de exploradores llega a una isla misteriosa donde vive Kong.","Kong: Skull Island"],
+["Piratas del Caribe: La venganza de Salazar",2017,"P","Aventura","Jack Sparrow es perseguido por un capitán fantasma que quiere venganza.","Pirates of the Caribbean: Dead Men Tell No Tales"],
+["Rápidos y furiosos 8",2017,"P","Acción","Dom es manipulado por una misteriosa mujer y traiciona a su equipo.","The Fate of the Furious"],
+["Alien: Covenant",2017,"P","Terror","Colonos llegan a un planeta aparentemente paradisíaco con una amenaza oculta."],
+["Cars 3",2017,"P","Animación","Rayo McQueen intenta recuperar su lugar frente a una nueva generación de autos de carrera."],
+["Liga de la Justicia",2017,"P","Superhéroes","Batman y Mujer Maravilla reúnen un equipo de héroes para detener a Steppenwolf.","Justice League"],
+["Annabelle 2: La creación del mal",2017,"P","Terror","Una familia acoge a niñas en su casa, donde habita una muñeca poseída.","Annabelle: Creation"],
+["Fragmentado",2017,"P","Suspenso","Un hombre con 23 personalidades secuestra a tres adolescentes.","Split"],
+["¡Madre!",2017,"P","Terror","La vida de una pareja se altera cuando aparecen visitantes inesperados en su casa.","Mother!"],
+["Wind River",2017,"P","Suspenso","Un cazador y una agente del FBI investigan un asesinato en una reserva indígena de Wyoming."],
+["Ferdinand",2017,"P","Animación","Un toro pacífico que no quiere pelear intenta volver con su familia."],
+["El bebé jefazo",2017,"P","Animación","Un bebé con traje y maletín ayuda a su hermano mayor a frenar un plan de empresas de mascotas.","The Boss Baby"],
+["Atómica",2017,"P","Acción","Una agente británica viaja a Berlín en plena Guerra Fría para recuperar una lista de espías.","Atomic Blonde"],
+["Kingsman: El círculo dorado",2017,"P","Acción","Los agentes Kingsman se alian con espías estadounidenses.","Kingsman: The Golden Circle"],
+["Extraordinario",2017,"P","Drama","Un niño con una diferencia facial va por primera vez a la escuela.","Wonder"],
+["Valerian y la ciudad de los mil planetas",2017,"P","Ciencia ficción","Dos agentes viajan a una metrópolis espacial para frustrar una amenaza.","Valerian and the City of a Thousand Planets"],
+["Detroit",2017,"P","Drama","Los disturbios de 1967 en Detroit y un incidente en el motel Algiers."],
+["Riverdale",2017,"S","Misterio","Un asesinato sacude a un pueblo aparentemente tranquilo y a un grupo de adolescentes."],
+["Big Little Lies",2017,"S","Drama","Tres madres de Monterey se ven envueltas en un crimen."],
+["13 Reasons Why",2017,"S","Drama","Un estudiante recibe cintas que explican por qué una compañera se quitó la vida."],
+["The Punisher",2017,"S","Superhéroes","Frank Castle busca justicia contra quienes destruyeron a su familia."],
+["American Gods",2017,"S","Fantasía","Un exconvicto se une a un misterioso hombre en una guerra entre dioses antiguos y nuevos."],
+["Star Trek: Discovery",2017,"S","Ciencia ficción","Una oficial de la Flota Estelar enfrenta una guerra con los klingon."],
+/* 2018 */
+["Deadpool 2",2018,"P","Superhéroes","Deadpool forma un equipo para proteger a un joven mutante de Cable."],
+["Han Solo: Una historia de Star Wars",2018,"P","Ciencia ficción","Los inicios del contrabandista Han Solo y su encuentro con Chewbacca.","Solo: A Star Wars Story"],
+["Mamma Mia! Una vez más",2018,"P","Musical","Sophie prepara la reapertura del hotel mientras se revela el pasado de su madre.","Mamma Mia! Here We Go Again"],
+["Halloween",2018,"P","Terror","Laurie Strode enfrenta a Michael Myers cuarenta años después."],
+["La monja",2018,"P","Terror","Un sacerdote y una novicia investigan una abadía en Rumanía.","The Nun"],
+["Tomb Raider",2018,"P","Aventura","Lara Croft viaja a una isla misteriosa en busca de su padre desaparecido."],
+["Ready Player One",2018,"P","Ciencia ficción","En 2045, un joven compite en un mundo virtual por heredar un imperio."],
+["Ocean's 8",2018,"P","Comedia","Debbie Ocean reúne a un grupo de mujeres para robar un collar en la Met Gala."],
+["Rampage: Devastación",2018,"P","Acción","Un primatólogo intenta detener a animales mutados por un experimento.","Rampage"],
+["Pacific Rim: Insurrección",2018,"P","Ciencia ficción","Jaegers y monstruos kaiju vuelven a enfrentarse.","Pacific Rim: Uprising"],
+["Isla de perros",2018,"P","Animación","Un niño viaja a la isla donde fueron exiliados los perros de una ciudad japonesa.","Isle of Dogs"],
+["Hotel Transylvania 3: Unas vacaciones monstruosas",2018,"P","Animación","Drácula y su familia viajan en un crucero de monstruos.","Hotel Transylvania 3"],
+["El Grinch",2018,"P","Animación","El Grinch decide arruinar la Navidad de los habitantes de Villa Quién.","The Grinch"],
+["El regreso de Mary Poppins",2018,"P","Musical","Mary Poppins regresa para ayudar a la familia Banks.","Mary Poppins Returns"],
+["Aniquilación",2018,"P","Ciencia ficción","Una bióloga se une a una expedición a una zona misteriosa llamada el Destello.","Annihilation"],
+["Infiltrado en el KKKlan",2018,"P","Drama","Un policía afroamericano se infiltra en el Ku Klux Klan.","BlacKkKlansman"],
+["El vicio del poder",2018,"P","Biografía","El ascenso de Dick Cheney hasta convertirse en vicepresidente de EE. UU.","Vice"],
+["La favorita",2018,"P","Drama","Dos primas compiten por el favor de la reina Ana de Inglaterra.","The Favourite"],
+["El justiciero 2",2018,"P","Acción","Robert McCall busca justicia por la muerte de una amiga.","The Equalizer 2"],
+["Rascacielos: Rescate en las alturas",2018,"P","Acción","Un exagente intenta rescatar a su familia de un rascacielos en llamas.","Skyscraper"],
+["Megalodón",2018,"P","Acción","Un equipo de investigación enfrenta a un tiburón gigante prehistórico.","The Meg"],
+["Maze Runner: La cura mortal",2018,"P","Ciencia ficción","Thomas y sus amigos intentan rescatar a un compañero de la organización CRUEL.","Maze Runner: The Death Cure"],
+["Narcos: México",2018,"S","Crimen","El auge del cartel de Guadalajara y la persecución de la DEA en México.","Narcos: Mexico"],
+["Killing Eve",2018,"S","Suspenso","Una agente de inteligencia persigue a una asesina a sueldo y entre ambas surge una obsesión."],
+["La maldición de Hill House",2018,"S","Terror","Los hermanos Crain recuerdan los sucesos paranormales de su infancia en una casa embrujada.","The Haunting of Hill House"],
+["Jack Ryan",2018,"S","Acción","Un analista de la CIA se convierte en agente de campo para detener una amenaza terrorista.","Tom Clancy's Jack Ryan"],
+["Bodyguard",2018,"S","Suspenso","Un guardaespaldas con estrés postraumático protege a una ministra británica."],
+["Sharp Objects",2018,"S","Suspenso","Una periodista regresa a su pueblo natal para cubrir el asesinato de dos niñas."],
+/* 2019 */
+["Hellboy",2019,"P","Fantasía","Un demonio criado por humanos enfrenta a una antigua reina de sangre."],
+["Dumbo",2019,"P","Fantasía","Un elefante bebé con orejas enormes descubre que puede volar."],
+["Godzilla II: El rey de los monstruos",2019,"P","Acción","Godzilla enfrenta a Mothra, Rodan y King Ghidorah.","Godzilla: King of the Monsters"],
+["Hombres de negro: Internacional",2019,"P","Ciencia ficción","Agentes de MIB investigan a un infiltrado alienígena.","Men in Black: International"],
+["X-Men: Fénix oscura",2019,"P","Superhéroes","Jean Grey absorbe una fuerza cósmica y se vuelve incontrolable.","Dark Phoenix"],
+["Rápidos y Furiosos: Hobbs & Shaw",2019,"P","Acción","Hobbs y Shaw se unen para detener a un villano cibernético.","Fast & Furious Presents: Hobbs & Shaw"],
+["Annabelle vuelve a casa",2019,"P","Terror","La muñeca Annabelle despierta a los espíritus de la casa de los Warren.","Annabelle Comes Home"],
+["Doctor Sueño",2019,"P","Terror","Danny Torrance, ya adulto, protege a una niña con poderes especiales.","Doctor Sleep"],
+["Terminator: Destino oculto",2019,"P","Acción","Sarah Connor ayuda a proteger a una joven de un nuevo Terminator.","Terminator: Dark Fate"],
+["Yesterday",2019,"P","Comedia","Un músico fracasado despierta en un mundo donde nadie conoce a los Beatles."],
+["Ad Astra",2019,"P","Ciencia ficción","Un astronauta viaja hasta Neptuno para buscar a su padre desaparecido."],
+["Cómo entrenar a tu dragón 3",2019,"P","Animación","Hipo y Chimuelo buscan el Mundo Oculto de los dragones.","How to Train Your Dragon: The Hidden World"],
+["La Lego película 2",2019,"P","Animación","Los habitantes de Bricksburg enfrentan una invasión de Duplo.","The Lego Movie 2"],
+["Maléfica: Dueña del mal",2019,"P","Fantasía","Maléfica y Aurora enfrentan una nueva amenaza.","Maleficent: Mistress of Evil"],
+["Zombieland: Tiro de gracia",2019,"P","Comedia","Los sobrevivientes enfrentan zombis más evolucionados.","Zombieland: Double Tap"],
+["Jumanji: El siguiente nivel",2019,"P","Aventura","El grupo regresa al juego para rescatar a un amigo.","Jumanji: The Next Level"],
+["Infierno bajo el agua",2019,"P","Terror","Una nadadora queda atrapada con cocodrilos durante un huracán.","Crawl"],
+["El faro",2019,"P","Terror","Dos fareros pierden la razón en una isla remota.","The Lighthouse"],
+["Dora y la ciudad perdida",2019,"P","Aventura","Dora, ya adolescente, se adentra en la selva para rescatar a sus padres y encontrar una ciudad perdida.","Dora and the Lost City of Gold"],
+["Cementerio de animales",2019,"P","Terror","Una familia descubre un cementerio con poder de resucitar a los muertos.","Pet Sematary"],
+["Glass",2019,"P","Suspenso","David Dunn y Kevin Crumb son encerrados junto a Mr. Glass."],
+["Los dos papas",2019,"P","Drama","Conversaciones entre el papa Benedicto XVI y el cardenal Bergoglio.","The Two Popes"],
+["Triple frontera",2019,"P","Acción","Excombatientes planean un robo a un narco en Sudamérica.","Triple Frontier"],
+["Los miserables",2019,"P","Drama","Un policía novato patrulla un barrio conflictivo de París.","Les Misérables"],
+["Good Omens",2019,"S","Fantasía","Un ángel y un demonio se unen para evitar el fin del mundo."],
+["Watchmen",2019,"S","Superhéroes","En una América alternativa, la policía enmascarada enfrenta una conspiración."],
+["The Morning Show",2019,"S","Drama","Un escándalo sacude a un programa matutino de televisión."],
+["The Umbrella Academy",2019,"S","Superhéroes","Hermanos adoptados con poderes se reencuentran tras la muerte de su padre."],
+["Sex Education",2019,"S","Comedia","Un adolescente tímido abre una clínica de consejería sexual en su colegio."],
+["Dead to Me",2019,"S","Comedia dramática","Una viuda y una mujer que oculta un secreto forman una amistad inesperada."],
+/* 2020 */
+["Operación Rescate",2020,"P","Acción","Un mercenario intenta rescatar al hijo de un capo secuestrado en Bangladesh.","Extraction"],
+["Los siete de Chicago",2020,"P","Drama","El juicio a siete activistas acusados tras las protestas de 1968.","The Trial of the Chicago 7"],
+["Mank",2020,"P","Drama","El guionista Herman Mankiewicz escribe el guión de Ciudadano Kane."],
+["Da 5 Bloods",2020,"P","Drama","Cuatro veteranos de Vietnam regresan para buscar los restos de su líder y un tesoro."],
+["Wolfwalkers",2020,"P","Animación","Una joven cazadora conoce a una niña que se transforma en lobo."],
+["¡Scooby!",2020,"P","Animación","Scooby y la pandilla enfrentan un plan para liberar al perro infernal Cerbero.","Scoob!"],
+["Bajo el agua",2020,"P","Terror","Un grupo de investigadores sobrevive al colapso de una estación submarina.","Underwater"],
+["Los nuevos mutantes",2020,"P","Superhéroes","Jóvenes mutantes encerrados en una instalación secreta enfrentan sus miedos.","The New Mutants"],
+["Dolittle",2020,"P","Aventura","Un médico que habla con animales viaja a una isla en busca de una cura."],
+["Emma.",2020,"P","Comedia","Una joven de la alta sociedad se dedica a emparejar a sus amigos."],
+["Los caballeros: La mafia",2020,"P","Crimen","Un traficante de marihuana británico planea vender su imperio.","The Gentlemen"],
+["El padre",2020,"P","Drama","Un anciano con demencia se resiste a recibir ayuda de su hija.","The Father"],
+["Emily en París",2020,"S","Comedia","Una ejecutiva estadounidense se muda a París para trabajar en una agencia de marketing.","Emily in Paris"],
+["Normal People",2020,"S","Romance","La relación entre dos jóvenes irlandeses a lo largo de los años."],
+["La maldición de Bly Manor",2020,"S","Terror","Una institutriz llega a una mansión inglesa donde ocurren sucesos inexplicables.","The Haunting of Bly Manor"],
+["Lovecraft Country",2020,"S","Terror","Un joven afroamericano viaja por la América segregada de los años 50 enfrentando monstruos y racismo."],
+["Raised by Wolves",2020,"S","Ciencia ficción","Dos androides crian niños humanos en un planeta virgen."],
+/* 2021 */
+["Judas y el mesías negro",2021,"P","Drama","Un informante del FBI se infiltra en el Partido Pantera Negra de Illinois.","Judas and the Black Messiah"],
+["Minari",2021,"P","Drama","Una familia coreana se muda a Arkansas para cultivar una granja en los años 80."],
+["Mortal Kombat",2021,"P","Acción","Un luchador de MMA es reclutado para un torneo que decidirá el destino de la Tierra."],
+["Space Jam: Una nueva era",2021,"P","Comedia","LeBron James debe ganar un partido de baloncesto contra una inteligencia artificial.","Space Jam: A New Legacy"],
+["Jungle Cruise",2021,"P","Aventura","Una científica contrata a un capitán de barco para buscar un árbol legendario."],
+["Sing 2: ¡Ven y canta de nuevo!",2021,"P","Animación","Buster Moon y su elenco buscan triunfar en un espectáculo de la gran ciudad.","Sing 2"],
+["Clifford: El gran perro rojo",2021,"P","Aventura","Una niña adopta un cachorro que crece hasta un tamaño gigante.","Clifford the Big Red Dog"],
+["La casa Gucci",2021,"P","Drama","El ascenso y la caída de la familia Gucci.","House of Gucci"],
+["Tick, Tick... ¡Boom!",2021,"P","Musical","Un compositor se debate entre su carrera y su vida en Nueva York.","Tick, Tick... Boom!"],
+["West Side Story",2021,"P","Musical","Dos jóvenes se enamoran en medio de la rivalidad entre pandillas."],
+["El poder del perro",2021,"P","Drama","Un rudo ranchero hostiga a la nueva esposa de su hermano.","The Power of the Dog"],
+["Spencer",2021,"P","Drama","La princesa Diana pasa tres días de Navidad con la familia real."],
+["Viejos",2021,"P","Suspenso","Una familia en una playa descubre que envejece rápidamente.","Old"],
+["Alerta roja",2021,"P","Acción","Un agente del FBI se une a un ladrón para atrapar a otro.","Red Notice"],
+["El ejército de los muertos",2021,"P","Acción","Un grupo planea un robo en una Las Vegas invadida por zombis.","Army of the Dead"],
+["La Liga de la Justicia de Zack Snyder",2021,"P","Superhéroes","Versión extendida del equipo de héroes contra Steppenwolf.","Zack Snyder's Justice League"],
+["Candyman",2021,"P","Terror","Un artista descubre la leyenda de Candyman en Chicago."],
+["Halloween Kills",2021,"P","Terror","Michael Myers continúa su matanza en Haddonfield."],
+["El conjuro 3: El diablo me obligó a hacerlo",2021,"P","Terror","Los Warren investigan un caso de posesión que termina en un juicio.","The Conjuring: The Devil Made Me Do It"],
+["Drive My Car",2021,"P","Drama","Un actor y director de teatro contrata a una joven chofer."],
+["El rey Richard",2021,"P","Biografía","Richard Williams entrena a sus hijas Venus y Serena para llegar a ser campeonas.","King Richard"],
+["El último duelo",2021,"P","Drama","Un caballero y un escudero se enfrentan en un duelo a muerte en la Francia medieval.","The Last Duel"],
+["Mare of Easttown",2021,"S","Crimen","Una detective de un pueblo de Pensilvania investiga un asesinato mientras lidia con su vida personal."],
+["Only Murders in the Building",2021,"S","Comedia","Tres vecinos obsesionados con el true crime investigan un asesinato en su edificio."],
+["Hawkeye",2021,"S","Superhéroes","Clint Barton y Kate Bishop enfrentan una conspiración en plena Navidad."],
+["Sweet Tooth",2021,"S","Fantasía","Un niño mitad ciervo viaja por un mundo posapocalíptico en busca de su origen."],
+["Sombra y hueso",2021,"S","Fantasía","Una joven descubre un poder que podría liberar a su mundo de la Sombra.","Shadow and Bone"],
+["Foundation",2021,"S","Ciencia ficción","Un matemático predice la caída de un imperio galáctico y crea un plan para salvar el conocimiento."],
+["Misa de medianoche",2021,"S","Terror","Un sacerdote misterioso llega a una isla y ocurren sucesos inquietantes.","Midnight Mass"],
+["Dopesick",2021,"S","Drama","La historia de la crisis de opioides en EE. UU. y los responsables del OxyContin."],
+["Maid",2021,"S","Drama","Una joven madre escapa de una relación abusiva y trabaja como limpiadora para sobrevivir."],
+/* 2022 */
+["Uncharted",2022,"P","Aventura","Nathan Drake y Sully buscan el tesoro perdido de Magallanes."],
+["Morbius",2022,"P","Superhéroes","Un doctor con una enfermedad rara se transforma en un vampiro viviente."],
+["Black Adam",2022,"P","Superhéroes","Un antihéroe con poderes divinos es liberado tras 5.000 años."],
+["Argentina, 1985",2022,"P","Drama","Un fiscal y su equipo enjuician a la junta militar argentina."],
+["Aftersun",2022,"P","Drama","Una mujer recuerda unas vacaciones con su padre cuando era niña."],
+["Los Fabelman",2022,"P","Drama","Un joven descubre su pasión por el cine mientras su familia se desmorona.","The Fabelmans"],
+["El triángulo de la tristeza",2022,"P","Comedia","Modelos y otros pasajeros de un crucero de lujo enfrentan un naufragio.","Triangle of Sadness"],
+["Dragon Ball Super: Super Hero",2022,"P","Animación","Piccolo y Gohan enfrentan al renacido Ejército de la Capa Roja."],
+["Ambulancia",2022,"P","Acción","Dos hermanos roban un banco y huyen en una ambulancia.","Ambulance"],
+["Noche de paz, noche de muerte",2022,"P","Acción","Santa Claus enfrenta a ladrones que secuestran a una familia.","Violent Night"],
+["Matilda: El musical",2022,"P","Musical","Una niña con poderes telequinéticos enfrenta a su cruel directora.","Matilda the Musical"],
+["Enola Holmes 2",2022,"P","Misterio","Enola Holmes toma su primer caso oficial como detective."],
+["El agente invisible",2022,"P","Acción","Un asesino de la CIA es perseguido por un exagente.","The Gray Man"],
+["Crímenes del futuro",2022,"P","Ciencia ficción","Un artista performativo extrae órganos nuevos de su propio cuerpo.","Crimes of the Future"],
+["Chip y Dale: Defensores de la ley",2022,"P","Animación","Chip y Dale investigan una desaparición en Hollywood.","Chip 'n Dale: Rescue Rangers"],
+["Pearl",2022,"P","Terror","Una joven soñadora en una granja de Texas en 1918 empieza a perder el control."],
+["X",2022,"P","Terror","Un grupo de cineastas ruedan una película para adultos en una granja de Texas y es atacado."],
+["Halloween Ends",2022,"P","Terror","Laurie Strode se enfrenta por última vez a Michael Myers."],
+["Ticket al paraíso",2022,"P","Comedia","Una pareja divorciada viaja a Bali para impedir la boda de su hija.","Ticket to Paradise"],
+["Los anillos de poder",2022,"S","Fantasía","Miles de años antes de El Señor de los Anillos, se forjan los anillos y crece la sombra de Sauron.","The Lord of the Rings: The Rings of Power"],
+["Dahmer: Monstruo",2022,"S","Crimen","La historia del asesino en serie Jeffrey Dahmer.","Dahmer - Monster"],
+["Obi-Wan Kenobi",2022,"S","Ciencia ficción","Obi-Wan Kenobi sale de su exilio para rescatar a Leia."],
+["Moon Knight",2022,"S","Superhéroes","Un empleado de museo con identidades múltiples se convierte en el avatar de un dios egipcio."],
+["Sandón",2022,"S","Fantasía","El señor de los sueños escapa de su cautiverio y debe reconstruir su reino.","The Sandman"],
+["Heartstopper",2022,"S","Romance","Dos estudiantes de un colegio británico descubren que su amistad es algo más."],
+["Abbott Elementary",2022,"S","Comedia","Maestros de una escuela pública de Filadelfia hacen lo posible por enseñar con pocos recursos."],
+["Pachinko",2022,"S","Drama","La saga de una familia coreana a lo largo de cuatro generaciones."],
+["1899",2022,"S","Misterio","Migrantes europeos a bordo de un barco descubren un enigma en medio del océano."],
+["Halo",2022,"S","Ciencia ficción","El Jefe Maestro enfrenta la guerra entre la humanidad y el Covenant."],
+/* 2023 */
+["Cocaine Bear",2023,"P","Comedia","Un oso enloquecido por la cocaína ataca a los visitantes de un bosque."],
+["Air",2023,"P","Drama","Cómo Nike fichó a Michael Jordan y creó las Air Jordan."],
+["Dungeons & Dragons: Honor entre ladrones",2023,"P","Aventura","Un bardo y su grupo de aventureros buscan una reliquia perdida.","Dungeons & Dragons: Honor Among Thieves"],
+["Transformers: El despertar de las bestias",2023,"P","Acción","Los Autobots se alían con los Maximals contra Unicron.","Transformers: Rise of the Beasts"],
+["Flash",2023,"P","Superhéroes","Barry Allen viaja en el tiempo y altera la realidad.","The Flash"],
+["Blue Beetle",2023,"P","Superhéroes","Un joven obtiene una armadura alienígena que le da poderes."],
+["Meg 2: La fosa",2023,"P","Acción","Un equipo explora la fosa oceánica y encuentra megalodones.","Meg 2: The Trench"],
+["Tortugas Ninja: Caos mutante",2023,"P","Animación","Las cuatro tortugas adolescentes quieren ser aceptadas por los humanos.","Teenage Mutant Ninja Turtles: Mutant Mayhem"],
+["Insidious: La puerta roja",2023,"P","Terror","Josh Lambert y su hijo enfrentan los demonios del Más Allá.","Insidious: The Red Door"],
+["El exorcista: Creyente",2023,"P","Terror","Dos niñas son poseídas y un padre pide ayuda a Chris MacNeil.","The Exorcist: Believer"],
+["Saw X",2023,"P","Terror","John Kramer viaja a México para un tratamiento y descubre una estafa."],
+["Wish: El poder de los deseos",2023,"P","Animación","Asha pide una estrella para salvar a su reino.","Wish"],
+["Ferrari",2023,"P","Drama","Enzo Ferrari enfrenta problemas de negocio y de familia en 1957."],
+["Maestro",2023,"P","Biografía","La relación entre el compositor Leonard Bernstein y Felicia Montealegre."],
+["American Fiction",2023,"P","Comedia dramática","Un escritor frustrado escribe un libro satírico que se vuelve un éxito."],
+["Garra de hierro",2023,"P","Drama","Los hermanos Von Erich, una familia de luchadores profesionales.","The Iron Claw"],
+["Asteroid City",2023,"P","Comedia dramática","Visitantes de un pueblo del desierto en los años 50 viven un hecho extraordinario."],
+["Beau tiene miedo",2023,"P","Comedia dramática","Un hombre ansioso emprende un viaje para llegar a casa de su madre.","Beau Is Afraid"],
+["Priscilla",2023,"P","Biografía","La relación entre Priscilla Presley y Elvis."],
+["Ahsoka",2023,"S","Ciencia ficción","Ahsoka Tano investiga una amenaza que podría regresar a la galaxia."],
+["Gen V",2023,"S","Superhéroes","Jóvenes con poderes estudian en una universidad para superhéroes."],
+["Poker Face",2023,"S","Misterio","Una mujer capaz de detectar mentiras resuelve crímenes en carretera."],
+["Silo",2023,"S","Ciencia ficción","Miles de personas viven en un silo subterráneo con reglas estrictas."],
+["Daisy Jones & The Six",2023,"S","Drama","Ascenso y caída de una banda de rock de los años 70."],
+/* 2024 */
+["Argylle",2024,"P","Acción","Una novelista de espías descubre que sus libros reflejan una red real."],
+["Madame Web",2024,"P","Superhéroes","Cassandra Webb, una paramédica con visiones del futuro, protege a tres jóvenes."],
+["Profesión peligro",2024,"P","Acción","Un doble de acción busca a la estrella desaparecida de una película.","The Fall Guy"],
+["Tarot",2024,"P","Terror","Un grupo de amigos lee cartas del tarot y desata una maldición."],
+["Chicas pesadas",2024,"P","Musical","Una estudiante nueva se une a las populares del colegio.","Mean Girls"],
+["El apicultor",2024,"P","Acción","Un apicultor busca venganza contra estafadores que arruinaron a su amiga.","The Beekeeper"],
+["Migración",2024,"P","Animación","Una familia de patos decide migrar al sur.","Migration"],
+["Garfield: La película",2024,"P","Animación","Garfield se reencuentra con su padre y vive una aventura.","The Garfield Movie"],
+["IF: Amigos imaginarios",2024,"P","Fantasía","Una niña puede ver a los amigos imaginarios olvidados de otras personas.","IF"],
+["Trap: La trampa",2024,"P","Suspenso","Un padre descubre que el concierto al que lleva a su hija es una trampa para atraparlo.","Trap"],
+["Romper el círculo",2024,"P","Romance","Una florista se enamora de un neurocirujano, pero su pasado resurge.","It Ends with Us"],
+["Transformers Uno",2024,"P","Animación","El origen de Optimus Prime y Megatron.","Transformers One"],
+["No hables con extraños",2024,"P","Terror","Una familia visita a unos nuevos amigos en el campo y todo se tuerce.","Speak No Evil"],
+["Herejía",2024,"P","Terror","Dos misioneras mormonas llaman a la puerta de un hombre peligroso.","Heretic"],
+["Un dolor real",2024,"P","Comedia dramática","Dos primos viajan a Polonia para honrar a su abuela.","A Real Pain"],
+["Saturday Night",2024,"P","Comedia","Los 90 minutos previos al primer episodio de Saturday Night Live en 1975."],
+["MaXXXine",2024,"P","Terror","Una actriz porno busca el estrellato en el Hollywood de los años 80."],
+["Abigail",2024,"P","Terror","Un grupo de secuestradores descubre que la niña que custodia es una vampira."],
+["Inmaculada",2024,"P","Terror","Una monja estadounidense llega a un convento italiano y descubre algo oscuro.","Immaculate"],
+["Cien años de soledad",2024,"S","Drama","Adaptación de la novela de Gabriel García Márquez sobre la familia Buendía."],
+["Ripley",2024,"S","Suspenso","Un estafador es contratado para traer de vuelta a un joven que vive en Italia."],
+["X-Men '97",2024,"S","Animación","Los X-Men regresan en una continuación de la serie animada de los noventa."],
+["Agatha, ¿quién más?",2024,"S","Fantasía","Agatha Harkness recupera sus poderes y recorre el Camino de las Brujas.","Agatha All Along"],
+["True Detective: Noche polar",2024,"S","Misterio","Dos detectives investigan la desaparición de científicos en Alaska.","True Detective: Night Country"],
+["Griselda",2024,"S","Crimen","El ascenso de Griselda Blanco en el narcotráfico de Miami."],
+["Dune: La profecía",2024,"S","Ciencia ficción","El origen de las Bene Gesserit, 10.000 años antes de Paul Atreides.","Dune: Prophecy"],
+["Mr. & Mrs. Smith",2024,"S","Acción","Dos desconocidos se casan para trabajar como espías."],
+/* 2025 */
+["Blancanieves",2025,"P","Fantasía","Nueva versión de acción real del cuento clásico de Disney.","Snow White"],
+["Dog Man",2025,"P","Animación","Un policía y su perro se fusionan en un superhéroe."],
+["Companion",2025,"P","Ciencia ficción","Una pareja viaja a una casa de campo y el fin de semana toma un giro inesperado."],
+["El mono",2025,"P","Terror","Dos gemelos encuentran un juguete que desata muertes.","The Monkey"],
+["Novocaine",2025,"P","Acción","Un hombre que no siente dolor intenta rescatar a su novia."],
+["Karate Kid: Leyendas",2025,"P","Acción","Un joven prodigio de kung fu aprende karate para un torneo.","Karate Kid: Legends"],
+["Ballerina",2025,"P","Acción","Una asesina entrenada como bailarina busca venganza.","Ballerina: From the World of John Wick"],
+["Los Pitufos",2025,"P","Animación","Los Pitufos buscan a Papá Pitufo, secuestrado.","Smurfs"],
+["Un viernes de locos otra vez",2025,"P","Comedia","Madre e hija intercambian cuerpos de nuevo, ahora con otra generación.","Freakier Friday"],
+["Los villanos 2",2025,"P","Animación","La banda de villanos reformados enfrenta a un grupo de villanas.","The Bad Guys 2"],
+["Tráela de vuelta",2025,"P","Terror","Dos hermanastros son acogidos por una mujer con rituales extraños.","Bring Her Back"],
+["Carrera mortal",2025,"P","Acción","Un hombre participa en un programa televisivo donde debe sobrevivir a asesinos.","The Running Man"],
+["Cinco noches en Freddy's 2",2025,"P","Terror","Mike y Abby vuelven a enfrentar a los animatrónicos.","Five Nights at Freddy's 2"],
+["Los ilusionistas 3",2025,"P","Suspenso","Los Cuatro Jinetes regresan para un nuevo truco.","Now You See Me: Now You Don't"],
+["Warfare",2025,"P","Bélica","Un pelotón de soldados estadounidenses queda atrapado en una emboscada en Irak."],
+["Hamnet",2025,"P","Drama","La historia de la familia de William Shakespeare tras la muerte de su hijo."],
+["Springsteen: Deliver Me from Nowhere",2025,"P","Biografía","La creación del álbum Nebraska de Bruce Springsteen."],
+["El contador 2",2025,"P","Acción","Christian Wolff investiga un asesinato con la ayuda de su hermano.","The Accountant 2"],
+["Hasta el amanecer",2025,"P","Terror","Un grupo de amigos revive la misma noche una y otra vez.","Until Dawn"],
+["El Eternauta",2025,"S","Ciencia ficción","Una nevada mortal cubre Buenos Aires y un grupo de sobrevivientes intenta resistir."],
+["Daredevil: Renacido",2025,"S","Superhéroes","Matt Murdock y Wilson Fisk vuelven a enfrentarse en Nueva York.","Daredevil: Born Again"],
+["Alien: Earth",2025,"S","Ciencia ficción","Una nave cae en la Tierra y una corporación enfrenta a criaturas alienígenas."],
+["The Studio",2025,"S","Comedia","Un nuevo director de un estudio de cine intenta salvar su empresa."]
+]);
+const hue=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))%997;return(340+x%58)%360};
+const ini=s=>s.replace(/^(el|la|los|las|un|una)\s+/i,"").trim().slice(0,1).toUpperCase();
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const T=M.map((r,i)=>({id:"t"+i,n:r[0],y:r[1],t:r[2],g:r[3],s:r[4],o:r[5]||"",h:hue(r[0]),k:norm(r[0]+" "+(r[5]||"")+" "+r[3])}));
+const GEN=[...new Set(T.map(x=>x.g))].sort((a,b)=>a.localeCompare(b,"es"));
+/* Servicios gratuitos y legales */
+const P=[
+ ["pluto","Pluto TV","Servicio","Canales en vivo","Decenas de canales en vivo y catálogo bajo demanda con películas y series. Gratis con anuncios.","https://pluto.tv"],
+ ["tubi","Tubi","Servicio","Películas y series","Miles de películas y series gratis con anuncios. Revisa si está disponible en tu país.","https://tubitv.com"],
+ ["plex","Plex gratis","Servicio","Canales en vivo","Canales en vivo y catálogo gratuito de cine y series.","https://www.plex.tv"],
+ ["ytm","YouTube Películas","Servicio","Películas","Películas completas gratuitas con anuncios, más alquiler y compra.","https://www.youtube.com/movies"],
+ ["tvperu","TV Perú","Canal","Perú","Señal del canal público peruano con programación en vivo y videos.","https://www.tvperu.gob.pe/"],
+ ["cinenc","Cinencuentro","Servicio","Perú","Cortometrajes y cine peruano y latinoamericano en línea.","https://cinencuentro.com"],
+ ["cinear","Cine.ar Play","Servicio","Películas y series","Plataforma pública argentina con cine y series nacionales gratuitas.","https://play.cine.ar"],
+ ["rtve","RTVE Play","Servicio","Series y documentales","Canales de TVE en directo, series y documentales. Algunos contenidos tienen restricción geográfica.","https://www.rtve.es/play/"],
+ ["dw","DW Español","Canal","Noticias","Noticias y reportajes internacionales de Deutsche Welle en español.","https://www.dw.com/es/"],
+ ["f24","France 24 en español","Canal","Noticias","Señal de noticias 24 horas en español.","https://www.france24.com/es/"],
+ ["nasa","NASA+","Canal","Ciencia","Lanzamientos, misiones y documentales de la NASA, sin suscripción.","https://plus.nasa.gov"],
+ ["ted","TED Talks","Servicio","Ciencia","Charlas con subtítulos en español sobre ciencia, tecnología y cultura.","https://www.ted.com/talks"],
+ ["ia","Internet Archive Cine","Servicio","Clásicos","Cine de dominio público y clásicos para ver y descargar sin costo.","https://archive.org/details/movies"],
+ ["yk","YouTube Kids","Servicio","Infantil","Videos infantiles con controles para madres y padres.","https://www.youtube.com/kids/"]
+].map(r=>({id:r[0],n:r[1],plat:1,kind:r[2],g:r[3],s:r[4],u:r[5],h:hue(r[1]),y:"",t:"X",o:"",k:norm(r[1]+" "+r[3])}));
+const ALL=[...T,...P];
+const byId=id=>ALL.find(x=>x.id===id);
+
+/* ---------- Estado y ajustes ---------- */
+const ACC={Carmesí:["#d71f33","#ff4256"],Granate:["#a3122a","#d9263f"],Coral:["#ff5a4d","#ff8277"],Ámbar:["#e8890c","#ffae3b"]};
+const DEF={accent:"Carmesí",size:"m",text:"15",start:"inicio",motion:true,suggest:true,recents:true,favs:[],recent:[]};
+let S={...DEF};
+try{S={...DEF,...JSON.parse(localStorage.getItem("valtrix2")||"{}")}}catch(e){}
+const save=()=>{try{localStorage.setItem("valtrix2",JSON.stringify(S))}catch(e){}};
+/* Imágenes propias: se guardan reducidas en este navegador */
+let IMG={};try{IMG=JSON.parse(localStorage.getItem("valtrix-img")||"{}")}catch(e){}
+function saveImg(){try{localStorage.setItem("valtrix-img",JSON.stringify(IMG));return true}catch(e){toast("No hay espacio para más imágenes. Quita alguna.");return false}}
+function setImg(id,file){
+  const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{
+    const W=300,H=450,c=document.createElement("canvas");c.width=W;c.height=H;
+    const r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;
+    c.getContext("2d").drawImage(im,(W-w)/2,(H-h)/2,w,h);URL.revokeObjectURL(u);
+    const prev=IMG[id];IMG[id]=c.toDataURL("image/jpeg",0.8);
+    if(saveImg()){toast("Imagen guardada");openPanel(id)}else{if(prev)IMG[id]=prev;else delete IMG[id]}
+  };
+  im.onerror=()=>toast("No se pudo leer esa imagen");im.src=u;
+}
+const F={type:"",year:"",genre:"",sort:"new"};let q="",shown=48,heroT=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+function prefs(){
+  const r=document.documentElement,a=ACC[S.accent]||ACC["Carmesí"];
+  r.style.setProperty("--accent",a[0]);r.style.setProperty("--accent-hi",a[1]);
+  r.style.setProperty("--fs",S.text+"px");
+  r.style.setProperty("--card",{s:"146px",m:"178px",l:"220px"}[S.size]);
+  r.setAttribute("data-motion",S.motion?"on":"off");
+}
+/* Portadas ilustradas originales, una escena por género */
+const GH={"Ciencia ficción":212,"Superhéroes":4,"Terror":352,"Bélica":26,"Fantasía":268,"Animación":190,"Musical":318,"Acción":14,"Aventura":150,"Romance":342,"Comedia":44,"Comedia dramática":34,"Drama":210,"Suspenso":196,"Crimen":24,"Misterio":248,"Biografía":38};
+const hh=x=>((GH[x.g]??x.h)+(x.h%29)-14+360)%360;
+const art=x=>IMG[x.id]?`background:#000 url(${IMG[x.id]}) center/cover no-repeat`:`background:linear-gradient(160deg,hsl(${hh(x)} 70% 36%),hsl(${(hh(x)+16)%360} 78% 9%))`;
+const sd=s=>{let n=7;for(const ch of s)n=(n*33+ch.charCodeAt(0))>>>0;return n};
+const rg=s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
+let CV=0;
+function cover(x){
+  const u=++CV,H=hh(x),r=rg(sd(x.n)),R=(a,b)=>a+(b-a)*r(),f=n=>+n.toFixed(1),g=x.g;
+  const c=(l,s=60,a=1,d=0)=>`hsl(${(H+d+360)%360} ${s}% ${l}% / ${a})`;
+  const sky=(a,b,e)=>`<linearGradient id="a${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${e}"/></linearGradient>`;
+  const glow=(id,col)=>`<radialGradient id="${id}${u}"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
+  const stars=n=>{let s="";for(let i=0;i<n;i++)s+=`<circle cx="${f(R(0,200))}" cy="${f(R(0,180))}" r="${f(R(.4,1.4))}" fill="#fff" opacity="${f(R(.3,.9))}"/>`;return s};
+  const ridge=(y,a,fl,n=9)=>{let d=`M0 300 L0 ${y}`;for(let i=1;i<=n;i++)d+=` L${f(200*i/n)} ${f(y-R(0,a))}`;return `<path d="${d} L200 300Z" fill="${fl}"/>`};
+  const P=(cx,by,h,fl)=>`<g fill="${fl}"><circle cx="${f(cx)}" cy="${f(by-h)}" r="${f(h*.13)}"/><path d="M${f(cx-h*.17)} ${f(by-h*.82)}h${f(h*.34)}l${f(h*.06)} ${f(h*.46)}h${f(-h*.08)}l${f(-h*.05)} ${f(h*.36)}h${f(-h*.07)}l${f(-h*.05)} ${f(-h*.36)}h${f(-h*.08)}z"/></g>`;
+  const wedge=(cx,cy,n,w,fl,o)=>{let s="";for(let i=0;i<n;i++){const a=i*2*Math.PI/n;s+=`<path d="M${cx} ${cy}L${f(cx+400*Math.cos(a-w))} ${f(cy+400*Math.sin(a-w))}L${f(cx+400*Math.cos(a+w))} ${f(cy+400*Math.sin(a+w))}Z" fill="${fl}" opacity="${o}"/>`}return s};
+  const spark=(n)=>{let s="";for(let i=0;i<n;i++){const X=R(10,190),Y=R(10,200),z=R(2,6);s+=`<path d="M${f(X)} ${f(Y-z)}L${f(X+z*.25)} ${f(Y-z*.25)}L${f(X+z)} ${f(Y)}L${f(X+z*.25)} ${f(Y+z*.25)}L${f(X)} ${f(Y+z)}L${f(X-z*.25)} ${f(Y+z*.25)}L${f(X-z)} ${f(Y)}L${f(X-z*.25)} ${f(Y-z*.25)}Z" fill="#fff" opacity="${f(R(.5,.95))}"/>`}return s};
+  let d="",b="";
+  if(g==="Ciencia ficción"){
+    const px=R(55,145),py=R(75,120),pr=R(34,56);
+    d=sky(c(4,70),c(14,60,1,25),c(26,70,1,-15))+glow("p",c(72,70))+glow("h",c(60,80,.7,30));
+    b=stars(46)+`<circle cx="${f(px)}" cy="${f(py)}" r="${f(pr*1.7)}" fill="url(#h${u})"/><circle cx="${f(px)}" cy="${f(py)}" r="${f(pr)}" fill="${c(30,60)}"/><circle cx="${f(px-pr*.25)}" cy="${f(py-pr*.25)}" r="${f(pr*.85)}" fill="url(#p${u})" opacity=".8"/><ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(pr*1.7)}" ry="${f(pr*.3)}" fill="none" stroke="${c(80,60,.55)}" stroke-width="2.2" transform="rotate(-18 ${f(px)} ${f(py)})"/>`+ridge(246,24,c(4,40))+ridge(268,14,"#000")+P(R(70,130),270,30,"#000");
+  }else if(g==="Superhéroes"){
+    d=sky(c(6,60),c(26,75,1,12),c(58,90,1,32))+glow("h",c(78,90,.95,32));
+    let s="";for(let i=0;i<15;i++){const w=R(11,19),hg=R(40,125),x0=i*14;s+=`<rect x="${f(x0)}" y="${f(300-hg)}" width="${f(w)}" height="${f(hg)}" fill="${c(4,35)}"/>`;for(let k=0;k<4;k++)s+=`<rect x="${f(x0+R(2,w-4))}" y="${f(300-hg+R(4,hg-10))}" width="2" height="2.5" fill="#ffd27a" opacity=".75"/>`}
+    b=`<circle cx="100" cy="150" r="120" fill="url(#h${u})"/>`+wedge(100,150,12,.06,"#fff",.08)+s+`<path d="M100 188L70 232L96 222Z" fill="${c(30,85)}"/>`+P(100,236,46,"#000");
+  }else if(g==="Terror"){
+    d=sky(c(2,50),c(7,55),c(14,65))+glow("m","rgba(255,235,210,.5)")+glow("r",c(40,85,.55));
+    const mx=R(95,150);let t="";for(const tx of [22,170,R(60,140)]){const h=R(120,190);t+=`<path d="M${f(tx-3)} 300L${f(tx-1)} ${f(300-h)}L${f(tx+1)} ${f(300-h)}L${f(tx+3)} 300Z" fill="#000"/>`;for(let i=0;i<9;i++){const y0=300-h*R(.35,.97),dx=R(-34,34);t+=`<path d="M${f(tx)} ${f(y0)}l${f(dx)} ${f(-R(8,30))}" stroke="#000" stroke-width="${f(R(.8,1.8))}" fill="none"/>`}}
+    b=stars(14)+`<circle cx="${f(mx)}" cy="70" r="70" fill="url(#m${u})"/><circle cx="${f(mx)}" cy="70" r="26" fill="#f3e4d2"/><circle cx="${f(mx-8)}" cy="64" r="5" fill="#d9c7b2" opacity=".6"/><rect y="150" width="200" height="150" fill="url(#r${u})"/>`+t+ridge(262,8,"#000",14)+`<path d="M72 262V236L100 214L128 236V262Z" fill="#000"/><rect x="94" y="240" width="8" height="10" fill="#ffc766"/>`+`<rect y="215" width="200" height="60" fill="#fff" opacity=".07"/><rect y="245" width="200" height="55" fill="#fff" opacity=".08"/>`;
+  }else if(g==="Bélica"){
+    d=sky(c(10,25,1,0),c(32,65,1,6),c(58,80,1,14))+glow("s",c(88,90,.95,10));
+    let sm="",po="";for(let i=0;i<8;i++)sm+=`<ellipse cx="${f(R(0,200))}" cy="${f(R(70,210))}" rx="${f(R(30,70))}" ry="${f(R(10,24))}" fill="#111" opacity="${f(R(.18,.4))}"/>`;
+    for(let i=0;i<7;i++){const px=15+i*28;po+=`<path d="M${px} 262V${f(236-R(0,6))}" stroke="#000" stroke-width="2"/>`}
+    b=`<circle cx="100" cy="165" r="90" fill="url(#s${u})"/><circle cx="100" cy="165" r="34" fill="${c(82,85)}"/>`+sm+ridge(252,10,"#000",16)+po+`<path d="M15 238Q43 252 71 238T127 238T183 238" stroke="#000" fill="none"/>`+P(60,258,28,"#000")+P(92,258,30,"#000")+P(128,258,28,"#000")+P(154,258,27,"#000");
+  }else if(g==="Fantasía"){
+    d=sky(c(5,70),c(18,60,1,-10),c(36,70,1,18))+glow("m",c(85,80,.55));
+    const cx=R(80,120);let ca=`<rect x="${f(cx-26)}" y="190" width="52" height="70" fill="#000"/>`;for(const [dx,w,h] of [[-34,14,100],[-8,16,128],[22,14,92],[0,0,0]]){if(w){ca+=`<rect x="${f(cx+dx-w/2+8)}" y="${300-h-30}" width="${w}" height="${h-30}" fill="#000"/><path d="M${f(cx+dx-w/2-1+8)} ${300-h-30}L${f(cx+dx+8)} ${300-h-52}L${f(cx+dx+w/2+1+8)} ${300-h-30}Z" fill="#000"/>`}}
+    b=stars(30)+`<circle cx="145" cy="62" r="64" fill="url(#m${u})"/><circle cx="145" cy="62" r="30" fill="${c(90,60)}"/>`+ridge(212,50,c(10,45,1,-8),7)+ridge(240,34,c(6,40,1,6),8)+ca+`<rect x="${f(cx-3)}" y="210" width="6" height="9" fill="#ffd27a"/><rect x="${f(cx+11)}" y="225" width="5" height="8" fill="#ffd27a"/>`+ridge(268,12,"#000",12)+spark(16);
+  }else if(g==="Animación"){
+    d=sky(c(52,85),c(66,85,1,18),c(86,80,1,32))+glow("s","rgba(255,244,190,.95)");
+    let cl="";for(let i=0;i<4;i++){const X=R(20,180),Y=R(40,150);cl+=`<g fill="#fff" opacity=".92"><circle cx="${f(X)}" cy="${f(Y)}" r="14"/><circle cx="${f(X+14)}" cy="${f(Y+3)}" r="11"/><circle cx="${f(X-14)}" cy="${f(Y+4)}" r="10"/></g>`}
+    b=wedge(100,120,16,.08,"#fff",.22)+`<circle cx="100" cy="120" r="80" fill="url(#s${u})"/><circle cx="100" cy="120" r="28" fill="#ffe27a"/>`+cl+`<ellipse cx="40" cy="290" rx="110" ry="70" fill="${c(46,60,1,90)}"/><ellipse cx="170" cy="300" rx="100" ry="60" fill="${c(38,60,1,110)}"/>`+spark(14);
+  }else if(g==="Musical"){
+    d=sky(c(3,55),c(10,50,1,24),c(18,60,1,-10))+glow("f",c(70,80,.8,20));
+    let be="";for(let i=0;i<20;i++)be+=`<circle cx="${f(R(0,200))}" cy="${f(R(30,230))}" r="${f(R(2,8))}" fill="${c(75,80,1,R(-30,50))}" opacity="${f(R(.1,.4))}"/>`;
+    let be2="";for(const [t,e1,e2] of [[40,0,80],[100,70,130],[160,120,200]])be2+=`<path d="M${t-6} 0L${t+6} 0L${e2} 262L${e1} 262Z" fill="#fff" opacity=".13"/>`;
+    b=be+be2+`<ellipse cx="100" cy="264" rx="96" ry="18" fill="url(#f${u})"/>`+P(86,262,46,"#000")+P(114,262,48,"#000")+spark(14);
+  }else if(g==="Acción"){
+    d=sky(c(5,60),c(20,80,1,6),c(40,90,1,18))+glow("b","rgba(255,230,160,.95)")+glow("h",c(55,95,.7,10));
+    let sp="",pts="";for(let i=0;i<28;i++){const a=i*Math.PI/14,rr=i%2?R(30,48):R(62,84);pts+=`${f(100+rr*Math.cos(a))},${f(140+rr*Math.sin(a))} `}
+    for(let i=0;i<24;i++){const a=R(0,6.28);sp+=`<path d="M${f(100+40*Math.cos(a))} ${f(140+40*Math.sin(a))}L${f(100+300*Math.cos(a))} ${f(140+300*Math.sin(a))}" stroke="#fff" stroke-width=".7" opacity=".18"/>`}
+    let db="";for(let i=0;i<18;i++)db+=`<circle cx="${f(R(10,190))}" cy="${f(R(40,240))}" r="${f(R(.8,2.4))}" fill="#ffc766"/>`;
+    b=`<circle cx="100" cy="140" r="130" fill="url(#h${u})"/>`+sp+`<polygon points="${pts}" fill="url(#b${u})"/>`+db+ridge(262,12,"#000",14)+P(R(60,140),268,40,"#000");
+  }else if(g==="Aventura"){
+    d=sky(c(30,65,1,4),c(60,85,1,22),c(86,80,1,38))+glow("s","rgba(255,246,200,.95)");
+    b=`<circle cx="${f(R(70,130))}" cy="96" r="90" fill="url(#s${u})"/><circle cx="100" cy="96" r="26" fill="#fff6c9"/>`+ridge(190,70,c(32,40,1,60),6)+ridge(224,50,c(22,45,1,80),7)+ridge(252,26,c(10,45,1,90),9)+`<path d="M60 300Q150 270 90 252T130 232" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 4" opacity=".7"/>`+P(130,236,22,"#000");
+  }else if(g==="Romance"){
+    d=sky(c(24,50),c(58,80,1,12),c(80,85,1,26))+glow("s","rgba(255,230,210,.95)");
+    let rf="",bo="";for(let i=0;i<9;i++)rf+=`<rect x="${f(100-26+i*3)}" y="${f(178+i*8)}" width="${f(52-i*6)}" height="2.6" fill="#fff" opacity=".4"/>`;
+    for(let i=0;i<14;i++)bo+=`<circle cx="${f(R(0,200))}" cy="${f(R(20,150))}" r="${f(R(3,10))}" fill="#fff" opacity="${f(R(.08,.25))}"/>`;
+    b=bo+`<circle cx="100" cy="168" r="100" fill="url(#s${u})"/><circle cx="100" cy="166" r="28" fill="#fff1e0"/><rect y="176" width="200" height="124" fill="${c(22,60,1,-8)}" opacity=".92"/>`+rf+`<ellipse cx="100" cy="272" rx="110" ry="22" fill="#000"/>`+P(92,268,48,"#000")+P(110,268,44,"#000");
+  }else if(g==="Comedia"||g==="Comedia dramática"){
+    const soft=g!=="Comedia";d=sky(c(soft?40:56,soft?55:85),c(soft?52:62,soft?55:90,1,soft?10:30),c(soft?30:44,soft?55:85,1,soft?-10:-20));
+    let cf="";for(let i=0;i<(soft?18:44);i++){const X=R(0,200),Y=R(0,230),h2=R(-90,150);cf+=i%3?`<rect x="${f(X)}" y="${f(Y)}" width="${f(R(4,10))}" height="${f(R(3,6))}" fill="${c(70,85,1,h2)}" transform="rotate(${f(R(0,180))} ${f(X)} ${f(Y)})"/>`:`<circle cx="${f(X)}" cy="${f(Y)}" r="${f(R(2,5))}" fill="${c(72,85,1,h2)}"/>`}
+    b=wedge(100,130,14,.1,"#fff",soft?.1:.2)+`<circle cx="100" cy="130" r="70" fill="#fff" opacity=".16"/>`+cf+ridge(262,10,c(8,50),10)+P(88,266,52,c(8,50))+P(114,266,46,c(8,50));
+  }else if(g==="Drama"||g==="Biografía"){
+    d=sky(c(4,45),c(18,38,1,6),c(30,45,1,-6))+glow("h",c(70,60,.55,10))+glow("rim",c(85,70,.9));
+    b=`<circle cx="100" cy="125" r="110" fill="url(#h${u})"/><path d="M24 300C24 232 66 206 100 206C134 206 176 232 176 300Z" fill="${c(4,30)}"/><rect x="89" y="170" width="22" height="40" fill="${c(4,30)}"/><ellipse cx="100" cy="138" rx="27" ry="34" fill="${c(5,30)}"/><path d="M74 134C74 106 90 100 100 100" stroke="${c(86,70,.9)}" stroke-width="1.6" fill="none"/><path d="M34 262C38 232 62 214 82 209" stroke="${c(80,70,.7)}" stroke-width="1.4" fill="none"/>`+(g==="Biografía"?`<rect x="8" y="8" width="184" height="284" fill="none" stroke="${c(72,60,.55)}" stroke-width="1"/>`:"");
+  }else if(g==="Suspenso"||g==="Crimen"||g==="Misterio"){
+    d=sky(c(3,55),c(12,50,1,8),c(22,55,1,-6))+glow("l",c(78,80,.8,12));
+    let bl="",rn="";for(let i=0;i<8;i++)bl+=`<path d="M${-20+i*32} 0L${12+i*32} 0L${-30+i*32+60} 250L${-60+i*32+60} 250Z" fill="#fff" opacity=".11"/>`;
+    if(g==="Crimen")for(let i=0;i<46;i++){const X=R(0,200),Y=R(0,260);rn+=`<path d="M${f(X)} ${f(Y)}l-3 12" stroke="#fff" stroke-width=".7" opacity=".28"/>`}
+    if(g==="Misterio")rn=`<rect y="200" width="200" height="100" fill="#fff" opacity=".08"/>`;
+    const lx=R(30,170);
+    b=bl+`<circle cx="${f(lx)}" cy="90" r="70" fill="url(#l${u})"/>`+rn+`<path d="M${f(lx)} 300V120" stroke="#000" stroke-width="3"/><path d="M82 262L90 210H110L118 262Z" fill="#000"/><path d="M84 266L90 190H110L116 266Z" fill="#000"/><circle cx="100" cy="182" r="9" fill="#000"/><ellipse cx="100" cy="176" rx="17" ry="3.2" fill="#000"/><rect x="92" y="166" width="16" height="10" rx="3" fill="#000"/>`+`<rect y="262" width="200" height="38" fill="#000"/>`;
+  }else{
+    d=sky(c(5,60),c(16,65,1,10),c(30,75,1,-10))+glow("h",c(65,85,.7,10));
+    b=`<circle cx="100" cy="130" r="110" fill="url(#h${u})"/>`+wedge(100,130,10,.05,"#fff",.08)+`<rect x="40" y="84" width="120" height="80" rx="10" fill="${c(6,40)}" stroke="${c(70,70,.8)}" stroke-width="2"/><rect x="48" y="92" width="104" height="64" rx="5" fill="${c(40,80,.9,10)}"/><path d="M92 108L92 140L122 124Z" fill="#fff"/><rect x="84" y="164" width="32" height="8" fill="${c(6,40)}"/>`+spark(10);
+  }
+  return `<svg class="cv" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${d}</defs><rect width="200" height="300" fill="url(#a${u})"/>${b}</svg>`;
+}
+
+/* ---------- Componentes ---------- */
+function card(x,i=0){
+  const f=S.favs.includes(x.id);
+  return `<button class="card" style="--i:${i}" data-open="${x.id}" aria-label="${esc(x.n)}">
+    <div class="art" style="${art(x)}">${IMG[x.id]?"":cover(x)}
+      <div class="tags">${x.plat?`<span class="tag">${esc(x.kind)}</span>`:`<span class="tag">${x.y}</span>${x.t==="S"?'<span class="tag s">Serie</span>':''}`}</div>
+      <b>${esc(x.n)}</b></div>
+    <div class="cap"><span>${esc(x.g)}</span>${f?'<span class="star">★</span>':''}</div></button>`;
+}
+function rail(title,list,go){
+  if(!list.length)return"";
+  return `<section class="row"><header><h2>${title}</h2>${go?`<button data-filter='${esc(JSON.stringify(go))}'>Ver todo</button>`:""}</header>
+  <div class="rail">${list.slice(0,40).map((x,i)=>card(x,i)).join("")}</div></section>`;
+}
+const sorted=l=>[...l].sort((a,b)=>F.sort==="az"?a.n.localeCompare(b.n,"es"):b.y-a.y||a.n.localeCompare(b.n,"es"));
+
+/* ---------- Vistas ---------- */
+const FEAT=["Dune: Parte dos","Pecadores","Superman","El juego del calamar","Avatar: El camino del agua","Stranger Things"];
+function heroHTML(i){
+  const x=T.find(v=>v.n===FEAT[i]);
+  return `<div class="bg" style="${art(x)}">${IMG[x.id]?"":cover(x)}</div><div class="shade"></div>
+  <div class="in" key="${i}"><div class="meta"><span class="pill red">${x.t==="S"?"Serie":"Película"}</span><span>${x.y}</span><span>·</span><span>${esc(x.g)}</span></div>
+  <h1>${esc(x.n)}</h1><p>${esc(x.s)}</p>
+  <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-open="${x.id}">Ver detalles</button><button class="btn" data-fav="${x.id}">${S.favs.includes(x.id)?"★ En mi lista":"☆ Mi lista"}</button></div></div>
+  <div class="dots">${FEAT.map((_,j)=>`<button data-hero="${j}" aria-label="Destacado ${j+1}" ${j===i?'aria-current="true"':''}></button>`).join("")}</div>`;
+}
+let heroI=0;
+function startHero(){
+  clearInterval(heroT);if(!S.motion)return;
+  heroT=setInterval(()=>{const h=$("hero");if(!h){clearInterval(heroT);return}heroI=(heroI+1)%FEAT.length;h.innerHTML=heroHTML(heroI)},6500);
+}
+const V={
+  inicio(){
+    const rec=S.recents?S.recent.map(byId).filter(Boolean):[];
+    return `<div class="page"><section class="hero" id="hero">${heroHTML(heroI)}</section>
+    <p class="sub" style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">${T.length} títulos de 2016 a 2026 entre películas y series. <button class="btn" data-filter='{}'>Ver todo el catálogo</button></p>
+    ${rail("Seguir viendo",rec,null)}
+    ${[2026,2025,2024,2023,2022,2021,2020,2019,2018,2017,2016].map(y=>rail((y===2026?"Estrenos ":"Lo mejor de ")+y,sorted(T.filter(x=>x.y===y)),{year:String(y)})).join("")}
+    ${rail("Series que no te puedes perder",sorted(T.filter(x=>x.t==="S")),{type:"S"})}
+    ${rail("Animación",sorted(T.filter(x=>x.g==="Animación")),{genre:"Animación"})}
+    ${rail("Superhéroes",sorted(T.filter(x=>x.g==="Superhéroes")),{genre:"Superhéroes"})}
+    ${rail("Terror",sorted(T.filter(x=>x.g==="Terror")),{genre:"Terror"})}
+    ${rail("Ciencia ficción",sorted(T.filter(x=>x.g==="Ciencia ficción")),{genre:"Ciencia ficción"})}
+    </div>`;
+  },
+  catalogo(){
+    const list=sorted(T.filter(x=>(!F.type||x.t===F.type)&&(!F.year||String(x.y)===F.year)&&(!F.genre||x.g===F.genre)));
+    const years=[...new Set(T.map(x=>x.y))].sort((a,b)=>b-a);
+    return `<div class="page"><h1>Catálogo 2016–2026</h1><p class="sub">${T.length} títulos entre películas y series. Toca uno para ver su descripción.</p>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Tipo">${[["","Todo"],["P","Películas"],["S","Series"]].map(([v,l])=>`<button data-ft="${v}" aria-pressed="${F.type===v}">${l}</button>`).join("")}</div>
+      <select id="fy" aria-label="Año"><option value="">Todos los años</option>${years.map(y=>`<option ${String(y)===F.year?"selected":""}>${y}</option>`).join("")}</select>
+      <select id="fg" aria-label="Género"><option value="">Todos los géneros</option>${GEN.map(g=>`<option ${g===F.genre?"selected":""}>${g}</option>`).join("")}</select>
+      <select id="fs" aria-label="Orden"><option value="new" ${F.sort==="new"?"selected":""}>Más recientes</option><option value="az" ${F.sort==="az"?"selected":""}>A–Z</option></select>
+      <span class="count">${list.length} resultados</span></div>
+    ${list.length?`<div class="grid">${list.slice(0,shown).map((x,i)=>card(x,i)).join("")}</div>${list.length>shown?`<div class="more"><button class="btn" id="more">Mostrar más</button></div>`:""}`:`<div class="empty">No hay títulos con esos filtros.</div>`}</div>`;
+  },
+  buscar(){
+    const r=search(q,999);
+    return `<div class="page"><h1>Resultados</h1><p class="sub">${r.length} ${r.length===1?"coincidencia":"coincidencias"} para “${esc(q)}”</p>
+    ${r.length?`<div class="grid">${r.map((x,i)=>card(x,i)).join("")}</div>`:`<div class="empty">No encontramos “${esc(q)}” en el catálogo. Prueba con otro nombre, año o género.</div>`}
+    <p class="note">¿No está tu título? El catálogo no incluye todas las películas y series que existen. <a class="btn primary" style="margin-left:8px" href="https://www.justwatch.com/pe/buscar?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Buscar “${esc(q)}” en JustWatch</a></p></div>`;
+  },
+  gratis(){
+    return `<div class="page"><h1>Gratis y legal</h1><p class="sub">Servicios oficiales que no cobran suscripción. Se abren en su sitio original y su catálogo puede cambiar según tu país.</p>
+    <div class="grid">${P.map((x,i)=>card(x,i)).join("")}</div>
+    <p class="note">Valtrix TV no aloja ni retransmite video. Para ver cada título, usa la opción “Dónde verla” en su panel, que busca en servicios legales disponibles en Perú.</p></div>`;
+  },
+  lista(){
+    const l=S.favs.map(byId).filter(Boolean);
+    return `<div class="page"><h1>Mi lista</h1>${l.length?`<div class="grid">${l.map((x,i)=>card(x,i)).join("")}</div>`:`<div class="empty">Aún no guardas nada. Abre un título y toca “Guardar”.</div>`}</div>`;
+  },
+  video(){
+    return `<div class="page"><h1>Mi video</h1><p class="sub">Reproduce archivos de video propios (MP4, WebM) con subtítulos .vtt o .srt. Los archivos no salen de tu dispositivo.</p>
+    <div class="panelbox" style="padding:16px"><video id="vid" controls playsinline></video>
+    <div class="ctrls"><label class="btn" for="files">Elegir videos</label><input id="files" type="file" accept="video/*" multiple hidden>
+    <label class="btn" for="subs">Subtítulos</label><input id="subs" type="file" accept=".vtt,.srt" hidden>
+    <label>Velocidad <select id="rate"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option></select></label></div>
+    <div class="pl" id="pl"></div></div></div>`;
+  },
+  ajustes(){
+    const row=(t,p,c)=>`<div class="set"><div><b>${t}</b><p>${p}</p></div>${c}</div>`;
+    const sel=(k,o)=>`<select data-s="${k}">${o.map(([v,l])=>`<option value="${v}" ${String(S[k])===v?"selected":""}>${l}</option>`).join("")}</select>`;
+    const sw=k=>`<input class="sw" type="checkbox" data-t="${k}" ${S[k]?"checked":""} aria-label="${k}">`;
+    return `<div class="page"><h1>Ajustes</h1>
+    <div class="panelbox">
+      ${row("Color de acento","Botones, selecciones y detalles.",`<div class="swatch">${Object.entries(ACC).map(([n,c])=>`<button data-acc="${n}" style="background:${c[0]}" aria-label="${n}" aria-pressed="${S.accent===n}"></button>`).join("")}</div>`)}
+      ${row("Tamaño de tarjetas","Pósters más pequeños o más grandes.",sel("size",[["s","Pequeño"],["m","Mediano"],["l","Grande"]]))}
+      ${row("Tamaño de texto","Mejora la lectura en TV o móvil.",sel("text",[["14","Pequeño"],["15","Normal"],["17","Grande"],["19","Muy grande"]]))}
+      ${row("Pantalla de inicio","Sección que se abre primero.",sel("start",[["inicio","Inicio"],["catalogo","Catálogo"],["gratis","Gratis y legal"],["lista","Mi lista"]]))}
+    </div>
+    <div class="panelbox">
+      ${row("Sugerencias al escribir","Muestra títulos mientras buscas.",sw("suggest"))}
+      ${row("Animaciones","Desactívalas para ahorrar batería.",sw("motion"))}
+      ${row("Guardar “Seguir viendo”","Recuerda los últimos títulos abiertos.",sw("recents"))}
+    </div>
+    <div class="panelbox">
+      ${row("Borrar historial","Limpia “Seguir viendo”.",`<button class="btn" id="clr">Borrar</button>`)}
+      ${row("Borrar mi lista","Quita todos tus favoritos.",`<button class="btn" id="clf">Borrar</button>`)}
+      ${row("Borrar mis imágenes","Quita las imágenes que pusiste a los títulos (${Object.keys(IMG).length}).",`<button class="btn" id="cli">Borrar</button>`)}
+      ${row("Restablecer ajustes","Vuelve a los valores iniciales.",`<button class="btn" id="rst">Restablecer</button>`)}
+    </div>
